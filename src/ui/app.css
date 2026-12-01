@@ -150,3 +150,11 @@ select.input { font: inherit; color: var(--Text); }
 body.dropping .drop-hint { display: flex; }
 .flash { animation: flash 1.2s ease-out; }
 @keyframes flash { from { background: color-mix(in srgb, var(--Waiting) 30%, transparent); } to { background: transparent; } }
+.menu-item { cursor: pointer; }
+.menu-item:hover { background: var(--Hover); }
+.status-hit { display: inline-flex; padding: 3px; margin: -3px; border-radius: 2px; cursor: pointer; }
+.status-hit:hover { background: color-mix(in srgb, var(--Accent) 18%, transparent); }
+.step.sel .status-hit:hover { background: color-mix(in srgb, var(--Bg) 25%, transparent); }
+.step input.input { height: 26px; color: var(--Text); }
+textarea.input:focus { border-color: var(--Accent); outline: none; }
+.step.sel .txt { color: var(--Bg) !important; }

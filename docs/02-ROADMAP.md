@@ -70,12 +70,18 @@ flowchart LR
 
 **Hedef:** Günlük takip için dosyayı elle açmaya gerek kalmaması.
 
-- [ ] 3.1 Durum değiştirme (tık ve sağ tık menüsü); bitince tarih otomatik
-- [ ] 3.2 Adım ekleme, metin düzenleme, silme; yeni adıma sıradaki numara
-- [ ] 3.3 Not ekleme; `[?]` yaparken soru alanı
-- [ ] 3.4 Faz ekleme; adımı başka faza taşıma
-- [ ] 3.5 Çakışma koruması: dosya bu arada değiştiyse üzerine yazma, yeniden oku
-- [ ] 3.6 Son değişikliği geri alma
+- [x] 3.1 Durum değiştirme (tık ve sağ tık menüsü); bitince tarih otomatik (01.12.2026)
+  - Durum ikonuna tıklayınca ya da sağ tıkta menü; seçili adımda 1–5 tuşları; adım panelinde durum seçici
+- [x] 3.2 Adım ekleme, metin düzenleme, silme; yeni adıma sıradaki numara (01.12.2026)
+  - Satır içinde: N yeni adım (Enter ekler, alan açık kalır), Enter ya da çift tık metni düzenler; silmeden önce onay, "Vazgeçildi yap" seçeneğiyle
+- [x] 3.3 Not ekleme; `[?]` yaparken soru alanı (01.12.2026)
+  - Adım panelinde not kutusu (⌘↵); "Senden bekleyenler"de cevap kutusu: "Cevap: …" notu eklenir, adım Yapılacak olur
+- [x] 3.4 Faz ekleme; adımı başka faza taşıma (01.12.2026)
+  - Faz ekle satırı; menüden "Başka faza taşı": adım notlarıyla birlikte gider, hedef fazda sıradaki numarayı alır (`core.moveStep`)
+- [x] 3.5 Çakışma koruması: dosya bu arada değiştiyse üzerine yazma, yeniden oku (01.12.2026)
+  - Her düzenleme ekrandaki dosya sürümünü (hash) taşır; dosya bu arada değiştiyse yazılmaz, son hâli yüklenir ve "Tekrar dene" çıkar
+- [x] 3.6 Son değişikliği geri alma (01.12.2026)
+  - ⌘Z ve bildirimdeki "Geri al"; son 50 değişiklik; dosya bu arada değiştiyse geri alma da yazmaz
 
 **Bitti sayılır:** Bir haftalık takip sadece uygulamadan ve yapay zekadan yapılıyor, dosyada bozulma yok.
 

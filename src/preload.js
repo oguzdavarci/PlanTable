@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('pt', {
   addFile: file => call('add-file', file),
   createPlan: opts => call('create-plan', opts),
   removeProject: id => call('remove-project', id),
+  edit: (id, op, args, hash) => call('edit', id, op, args, hash),
+  restore: (id, text, hash) => call('restore', id, text, hash),
   openExample: () => call('open-example'),
   setSetting: (key, value) => call('set-setting', key, value),
   openFile: (id, line) => call('open-file', id, line),
@@ -20,4 +22,5 @@ contextBridge.exposeInMainWorld('pt', {
   onPlansChanged: cb => ipcRenderer.on('plans-changed', (_e, ids) => cb(ids)),
   onTheme: cb => ipcRenderer.on('theme', (_e, t) => cb(t)),
   onRefresh: cb => ipcRenderer.on('refresh', () => cb()),
+  onUndo: cb => ipcRenderer.on('undo', () => cb()),
 });

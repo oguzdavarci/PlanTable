@@ -171,6 +171,23 @@ test('removeStep removes the step with its notes', () => {
   assert.match(out, /## Faz 2 · Özellikler\n\n- \[-\] 2\.2/);
 });
 
+test('moveStep moves the step with its notes and renumbers it in the target phase', () => {
+  const { text, id } = core.moveStep(SMALL, '1.2', 2);
+  assert.equal(id, '2.4');
+  assert.match(text, /- \[ \] 2\.3 Bildirim\n- \[\/\] 2\.4 Şema\n {2}- yarım kaldı\n\n## Notlar/);
+  assert.match(text, /- \[x\] 1\.1 Repo \(20\.11\.2026\)\n- \[ \] 1\.3 Giriş ekranı\n\n\*\*Bitti sayılır/);
+  assert.deepEqual(core.validatePlan(core.parsePlan(text)).map(i => i.code), ['step-outside-phase'], 'only the stray line in Notlar');
+  const back = core.moveStep(text, '2.2', 1);
+  assert.equal(back.id, '1.4');
+  assert.match(back.text, /- \[-\] 1\.4 Rozetler \(21\.11\.2026\)/);
+  assert.throws(() => core.moveStep(SMALL, '1.1', 1), { code: 'same-phase' });
+});
+
+test('removing the only step of a phase leaves one blank line', () => {
+  const t = '## Faz 1 · A\n\n- [ ] 1.1 a\n\n**Bitti sayılır:** b\n';
+  assert.equal(core.removeStep(t, '1.1'), '## Faz 1 · A\n\n**Bitti sayılır:** b\n');
+});
+
 test('addPhase appends after the last phase with blank lines around it', () => {
   const { text, number } = core.addPhase(SMALL, 'Yayın', { goal: 'Mağazada' });
   assert.equal(number, 3);

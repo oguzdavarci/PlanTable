@@ -71,6 +71,33 @@ function addNote(text, id, note) {
   return render(plan);
 }
 
+function nextId(p) {
+  const minors = p.steps.filter(s => s.major === p.number).map(s => s.minor);
+  return `${p.number}.${minors.length ? Math.max(...minors) + 1 : 1}`;
+}
+
+// Puts step lines at the end of a phase: after the last step, else before "Done when", else at the phase end.
+function placeInPhase(plan, p, block) {
+  const lines = [...block];
+  let at;
+  if (p.steps.length) {
+    at = p.steps[p.steps.length - 1].endLine + 1;
+  } else if (p.doneWhenLine !== null) {
+    at = p.doneWhenLine;
+    lines.push('');
+  } else {
+    at = p.endLine + 1;
+    lines.unshift('');
+  }
+  plan.lines.splice(at, 0, ...lines);
+}
+
+// Removes lines [from, to] and collapses the double blank line that can leave behind.
+function cut(plan, from, to) {
+  plan.lines.splice(from, to - from + 1);
+  if (from > 0 && from < plan.lines.length && !plan.lines[from - 1].trim() && !plan.lines[from].trim()) plan.lines.splice(from, 1);
+}
+
 /**
  * Adds a step to the end of a phase and returns { text, id }.
  * The id continues from the phase's highest step number.
@@ -79,24 +106,11 @@ function addStep(text, phaseNumber, stepText, { status = 'todo', note, today } =
   if (!STATUSES.includes(status)) throw new PlanEditError('bad-status', `Unknown status: ${status}`);
   const plan = parsePlan(text);
   const p = findPhase(plan, phaseNumber);
-  const minors = p.steps.filter(s => s.major === p.number).map(s => s.minor);
-  const id = `${p.number}.${minors.length ? Math.max(...minors) + 1 : 1}`;
+  const id = nextId(p);
   const closed = status === 'done' || status === 'dropped';
-  const newLines = [stepLine(null, { marker: MARKER_OF[status], id, text: cleanText(stepText), date: closed ? formatDate(plan, today) : null })];
-  if (note) newLines.push(`  - ${cleanText(note)}`);
-
-  let at;
-  if (p.steps.length) {
-    at = p.steps[p.steps.length - 1].endLine + 1;
-  } else if (p.doneWhenLine !== null) {
-    // Before "Done when", with a blank line between.
-    at = p.doneWhenLine;
-    newLines.push('');
-  } else {
-    at = p.endLine + 1;
-    newLines.unshift('');
-  }
-  plan.lines.splice(at, 0, ...newLines);
+  const block = [stepLine(null, { marker: MARKER_OF[status], id, text: cleanText(stepText), date: closed ? formatDate(plan, today) : null })];
+  if (note) block.push(`  - ${cleanText(note)}`);
+  placeInPhase(plan, p, block);
   return { text: render(plan), id };
 }
 
@@ -104,8 +118,27 @@ function addStep(text, phaseNumber, stepText, { status = 'todo', note, today } =
 function removeStep(text, id) {
   const plan = parsePlan(text);
   const s = findStep(plan, id);
-  plan.lines.splice(s.line, s.endLine - s.line + 1);
+  cut(plan, s.line, s.endLine);
   return render(plan);
+}
+
+/**
+ * Moves a step (with its notes) to the end of another phase and returns { text, id }.
+ * The step gets the next number in the target phase; its status, date and notes stay.
+ */
+function moveStep(text, id, phaseNumber) {
+  let plan = parsePlan(text);
+  const s = findStep(plan, id);
+  findPhase(plan, phaseNumber);
+  if (s.phase === +phaseNumber) throw new PlanEditError('same-phase', `Step ${id} is already in phase ${phaseNumber}`);
+  const block = plan.lines.slice(s.line, s.endLine + 1);
+  cut(plan, s.line, s.endLine);
+  plan = parsePlan(render(plan));
+  const p = findPhase(plan, phaseNumber);
+  const newId = nextId(p);
+  block[0] = stepLine(block[0], { marker: s.marker, id: newId, text: s.text, date: s.date });
+  placeInPhase(plan, p, block);
+  return { text: render(plan), id: newId };
 }
 
 /** Appends a new phase after the last phase and returns { text, number }. */
@@ -128,4 +161,4 @@ function addPhase(text, title, { goal } = {}) {
   return { text: render(plan), number };
 }
 
-module.exports = { setStatus, setText, addNote, addStep, removeStep, addPhase, formatDate, PlanEditError };
+module.exports = { setStatus, setText, addNote, addStep, removeStep, moveStep, addPhase, formatDate, PlanEditError };

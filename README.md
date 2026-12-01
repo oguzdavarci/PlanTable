@@ -4,7 +4,7 @@ Projelerin yol haritalarını (Faz → adım 1.1, 1.2 …) tek yerden takip eden
 Plan, her projenin kendi reposundaki markdown dosyasında durur; PlanTable onu okur, gösterir, düzenler.
 Yapay zeka (Claude Code vb.) aynı dosyayı doğrudan ya da CLI/MCP üzerinden günceller. MIT lisanslı olacak.
 
-Durum: **Faz 2 (salt okunur pano) tamam; sırada Faz 3 (uygulamadan düzenleme).**
+Durum: **Faz 3 (uygulamadan düzenleme) tamam; sırada Faz 4 (yapay zeka bağlantısı: CLI ve MCP).**
 
 ```bash
 npm install

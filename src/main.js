@@ -63,10 +63,10 @@ async function findPlans(folder) {
 async function loadProject(file) {
   const id = idOf(file);
   try {
-    const [{ text, plan }, stat] = await Promise.all([core.readPlan(file), fsp.stat(file)]);
+    const [{ text, plan, hash }, stat] = await Promise.all([core.readPlan(file), fsp.stat(file)]);
     const summary = core.summarize(plan);
     return {
-      id, file, ok: true, mtime: stat.mtimeMs,
+      id, file, ok: true, mtime: stat.mtimeMs, hash,
       project: plan.project, status: plan.status, title: plan.title,
       summary: {
         counts: summary.counts,
@@ -176,6 +176,55 @@ async function createPlan({ folder, name, relPath, addRules }) {
   return register(file);
 }
 
+// ---------------------------------------------------------------- editing
+// Every edit names the version the UI is showing (hash). If the file changed since (say an AI agent wrote to it),
+// nothing is written and the UI gets the fresh plan instead. Undo writes the old text back under the same check.
+const OPS = {
+  setStatus: (t, a) => ({ text: core.setStatus(t, a.step, a.status) }),
+  setStatusWithNote: (t, a) => {
+    let x = core.setStatus(t, a.step, a.status);
+    if (a.note && a.note.trim()) x = core.addNote(x, a.step, a.note);
+    return { text: x };
+  },
+  setText: (t, a) => ({ text: core.setText(t, a.step, a.text) }),
+  addStep: (t, a) => core.addStep(t, a.phase, a.text, { status: a.status, note: a.note }),
+  removeStep: (t, a) => ({ text: core.removeStep(t, a.step) }),
+  moveStep: (t, a) => core.moveStep(t, a.step, a.phase),
+  addNote: (t, a) => ({ text: core.addNote(t, a.step, a.note) }),
+  answer: (t, a) => ({ text: core.setStatus(core.addNote(t, a.step, `${a.prefix || 'Cevap'}: ${a.text}`), a.step, 'todo') }),
+  addPhase: (t, a) => core.addPhase(t, a.title, { goal: a.goal }),
+};
+
+async function edit(id, op, args, expectedHash) {
+  const file = fileOf(id);
+  if (!file) return { error: 'not-found' };
+  if (!OPS[op]) return { error: 'bad-op' };
+  const { text, hash } = await core.readPlan(file);
+  if (expectedHash && hash !== expectedHash) return { conflict: true, project: await loadProject(file) };
+  let r;
+  try { r = OPS[op](text, args || {}); } catch (err) { return { error: err.code || 'error', message: err.message }; }
+  if (r.text === text) return { project: await loadProject(file), unchanged: true };
+  try {
+    await core.writePlan(file, r.text, { expectedHash: hash });
+  } catch (err) {
+    if (err.code === 'conflict') return { conflict: true, project: await loadProject(file) };
+    throw err;
+  }
+  return { project: await loadProject(file), before: text, id: r.id, number: r.number };
+}
+
+async function restore(id, text, expectedHash) {
+  const file = fileOf(id);
+  if (!file) return { error: 'not-found' };
+  try {
+    await core.writePlan(file, text, { expectedHash });
+  } catch (err) {
+    if (err.code === 'conflict') return { conflict: true, project: await loadProject(file) };
+    throw err;
+  }
+  return { project: await loadProject(file) };
+}
+
 // ---------------------------------------------------------------- IPC
 function setupIpc() {
   ipcMain.handle('state', () => ({
@@ -214,6 +263,8 @@ function setupIpc() {
     watchAll();
     return true;
   });
+  ipcMain.handle('edit', (_e, id, op, args, expectedHash) => edit(id, op, args, expectedHash));
+  ipcMain.handle('restore', (_e, id, text, expectedHash) => restore(id, text, expectedHash));
   ipcMain.handle('open-example', () => ({ id: register(EXAMPLE) }));
 
   ipcMain.handle('set-setting', (_e, key, value) => {
@@ -290,7 +341,11 @@ function flags(argv) {
 const menu = () => Menu.setApplicationMenu(Menu.buildFromTemplate([
   { role: 'appMenu' },
   { role: 'fileMenu' },
-  { role: 'editMenu' },
+  { label: 'Edit', submenu: [
+    // Undo goes to the page: inside a text field it undoes typing, elsewhere it undoes the last plan edit.
+    { label: 'Undo', accelerator: 'CmdOrCtrl+Z', click: (_i, w) => w && w.webContents.send('undo') },
+    { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' },
+  ] },
   { label: 'View', submenu: [
     { label: 'Reload plans', accelerator: 'CmdOrCtrl+R', click: (_i, w) => w && w.webContents.send('refresh') },
     { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'togglefullscreen' },
