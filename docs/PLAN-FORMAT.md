@@ -89,7 +89,7 @@ Bilinmeyen anahtarlar korunur ve yok sayılır.
 
 ## Yapay zeka için kurallar
 
-Bu bölüm, projenin `CLAUDE.md` / `AGENTS.md` dosyasına kopyalanabilir:
+Bu bölüm, projenin `CLAUDE.md` / `AGENTS.md` dosyasına kopyalanabilir (`plantable rules` güncel hâlini yazar, `plantable init --rules` kendisi ekler):
 
 ```markdown
 ## Yol haritası (PlanTable biçimi)
@@ -99,4 +99,5 @@ Bu bölüm, projenin `CLAUDE.md` / `AGENTS.md` dosyasına kopyalanabilir:
 - Yeni adım eklerken fazın son numarasından devam et. Numaraları yeniden sıralama, eski numaraları değiştirme.
 - Vazgeçilen adımı silme, `[-]` yap ve sebebini alt maddeye yaz.
 - Frontmatter dışında ilerleme ya da "sıradaki adım" yazma; araç bunları hesaplar.
+- PlanTable araçları (MCP: `plantable`, CLI: `plantable`) varsa dosyayı elle değil onlarla güncelle.
 ```

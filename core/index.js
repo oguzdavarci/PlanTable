@@ -5,4 +5,6 @@ module.exports = {
   ...require('./edit'),
   ...require('./validate'),
   ...require('./io'),
+  ...require('./registry'),
+  ...require('./template'),
 };

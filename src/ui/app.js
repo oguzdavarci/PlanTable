@@ -859,6 +859,8 @@ pt.onPlansChanged(async ids => {
 });
 pt.onTheme(tm => { S.systemTheme = tm; render(); });
 pt.onRefresh(() => onAction('refresh'));
+// A plan was registered or removed from outside (CLI, MCP server).
+pt.onRegistryChanged(async () => { await loadAll(); renderSoon(); });
 // ⌘Z: inside a text field it undoes typing; elsewhere it undoes the last plan edit.
 pt.onUndo(() => { if (typing()) document.execCommand('undo'); else undoLast(); });
 

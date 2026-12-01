@@ -23,4 +23,5 @@ contextBridge.exposeInMainWorld('pt', {
   onTheme: cb => ipcRenderer.on('theme', (_e, t) => cb(t)),
   onRefresh: cb => ipcRenderer.on('refresh', () => cb()),
   onUndo: cb => ipcRenderer.on('undo', () => cb()),
+  onRegistryChanged: cb => ipcRenderer.on('registry-changed', () => cb()),
 });

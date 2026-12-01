@@ -89,12 +89,18 @@ flowchart LR
 
 **Hedef:** Herhangi bir oturumdan "hangi projede neredeyiz?" sorusunun cevaplanması ve yapay zekanın adımları kendi işaretlemesi.
 
-- [ ] 4.1 CLI: `list`, `show`, `next`, `set`, `add`, `note`, `validate`, `init`; `--json` çıktısı
-- [ ] 4.2 MCP sunucusu (stdio): projeleri listele, plan oku, sıradaki adım, adım güncelle/ekle, not ekle, bekleyenler
-- [ ] 4.3 Çalışma notu şablonu (`CLAUDE.md` / `AGENTS.md` için kısa kurallar)
-- [ ] 4.4 Tek komutla Claude Code'a ekleme (`claude mcp add …`) ve README'de anlatım
-- [ ] 4.5 Gerçek deneme: bir adım Claude Code ile baştan sona araçla işaretleniyor
-- [ ] 4.6 `init`: Faz 0 ile başlayan yeni proje şablonu (yol haritası + kararlar)
+- [x] 4.1 CLI: `list`, `show`, `next`, `set`, `add`, `note`, `validate`, `init`; `--json` çıktısı (01.12.2026)
+  - Okuma: list, show, next, waiting, validate; düzenleme: start, done, set, wait, add, note, edit, move, phase; kurulum: init, register, rules, mcp. Proje bulunduğun repodan bulunur; "seni bekliyor" soru olmadan konmaz
+- [x] 4.2 MCP sunucusu (stdio): projeleri listele, plan oku, sıradaki adım, adım güncelle/ekle, not ekle, bekleyenler (01.12.2026)
+  - Bağımlılıksız JSON-RPC (stdio), 11 araç, 2 kaynak (plantable://rules, plantable://template); çalışma kuralları initialize talimatında
+- [x] 4.3 Çalışma notu şablonu (`CLAUDE.md` / `AGENTS.md` için kısa kurallar) (01.12.2026)
+  - `core/template.js` aiRules: uygulama, `plantable rules` ve `plantable init --rules` aynı metni kullanır
+- [?] 4.4 Tek komutla Claude Code'a ekleme (`claude mcp add …`) ve README'de anlatım
+  - Onay: PlanTable MCP sunucusu Claude Code ayarlarına (user scope) eklensin mi? README kısmı hazır
+- [?] 4.5 Gerçek deneme: bir adım Claude Code ile baştan sona araçla işaretleniyor
+  - 4.4 onaylanınca: yeni bir Claude Code oturumunda bir adımı araçla başlatıp bitirme denemesi (önce örnek planın bir kopyasında)
+- [x] 4.6 `init`: Faz 0 ile başlayan yeni proje şablonu (yol haritası + kararlar) (01.12.2026)
+  - `plantable init [klasör] --name --path --rules`; mevcut planın üzerine yazmaz, planı kayda ekler
 
 **Bitti sayılır:** Claude Code başka bir projedeyken bile bütün planları okuyup güncelleyebiliyor.
 

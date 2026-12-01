@@ -13,11 +13,13 @@ const EXAMPLE = path.join(ROOT, 'examples', 'coffee-shop', 'ROADMAP.md');
 const ICON = path.join(ROOT, 'build', 'icon-source', 'icon-1024.png');
 
 // ---------------------------------------------------------------- settings and registry
-// userData/projects.json: [{ file }]   userData/settings.json: { theme: 'system'|'light'|'dark', lang: 'auto'|'tr'|'en' }
-let registry = [];
+// userData/projects.json is shared with the CLI and the MCP server (core/registry.js): it is re-read on every use,
+// so projects added from outside show up, and our own changes never overwrite theirs.
+// userData/settings.json: { theme: 'system'|'light'|'dark', lang: 'auto'|'tr'|'en' }
 let settings = { theme: 'system', lang: 'auto' };
 const temporary = new Set(); // plans opened from the command line; not saved to the registry
-const dataFile = name => path.join(app.getPath('userData'), name);
+const dataDir = () => app.getPath('userData');
+const dataFile = name => path.join(dataDir(), name);
 const idOf = file => 'p' + crypto.createHash('sha1').update(path.resolve(file)).digest('hex').slice(0, 10);
 
 function readJson(file, fallback) {
@@ -28,35 +30,21 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value, null, 2));
 }
 function loadState() {
-  registry = readJson(dataFile('projects.json'), []).filter(p => p && p.file);
   settings = { ...settings, ...readJson(dataFile('settings.json'), {}) };
 }
-const saveRegistry = () => writeJson(dataFile('projects.json'), registry);
 const saveSettings = () => writeJson(dataFile('settings.json'), settings);
 
 function allFiles() {
-  const list = registry.map(p => path.resolve(p.file));
+  const list = core.readRegistry(dataDir());
   for (const t of temporary) if (!list.includes(t)) list.push(t);
   return list;
 }
 const fileOf = id => allFiles().find(f => idOf(f) === id);
 
 function register(file) {
-  file = path.resolve(file);
-  if (!registry.some(p => path.resolve(p.file) === file)) { registry.push({ file }); saveRegistry(); }
+  core.addToRegistry(file, dataDir());
   watchAll();
-  return idOf(file);
-}
-
-// Finds plan files in a project folder: ROADMAP-like markdown in docs/ or at the root.
-async function findPlans(folder) {
-  const found = [];
-  for (const dir of ['docs', '.']) {
-    let names = [];
-    try { names = await fsp.readdir(path.join(folder, dir)); } catch { continue; }
-    for (const n of names.sort()) if (/roadmap.*\.md$/i.test(n) || /^plan\.md$/i.test(n)) found.push(path.join(folder, dir, n));
-  }
-  return found;
+  return idOf(path.resolve(file));
 }
 
 // ---------------------------------------------------------------- reading plans
@@ -102,6 +90,22 @@ function notifyChanged(file) {
     if (process.env.PT_DEBUG) console.log('[watch] sent', ids.join(','));
   }, 120);
 }
+// projects.json changes when the CLI or MCP server registers a plan: tell the UI to reload the list.
+let registryWatcher = null;
+function watchRegistry() {
+  if (registryWatcher) return;
+  fs.mkdirSync(dataDir(), { recursive: true });
+  let timer = null;
+  registryWatcher = fs.watch(dataDir(), (_t, name) => {
+    if (String(name) !== 'projects.json') return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      watchAll();
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('registry-changed');
+    }, 150);
+  });
+}
+
 function watchAll() {
   const files = allFiles();
   const dirs = new Map();
@@ -121,59 +125,6 @@ function watchAll() {
       watchers.set(d, w);
     } catch { /* folder missing; the project shows as missing */ }
   }
-}
-
-// ---------------------------------------------------------------- new plan from template
-function template(name) {
-  return `---
-project: ${name}
-status: active
----
-
-# ${name} · Yol Haritası
-
-**Ana ilke:** (projenin ana fikri)
-
-## Faz 0 · Hazırlık
-
-**Hedef:** Kod yazmadan önce kararların verilmiş olması.
-
-- [ ] 0.1 İsterler ve yol haritası
-- [ ] 0.2 Kararlar dokümanı
-- [ ] 0.3 Tasarım
-- [ ] 0.4 Repo ve proje iskeleti
-
-**Bitti sayılır:** Kararlar cevaplı, boş proje çalışıyor.
-
-## Faz 1 · İlk sürüm
-
-- [ ] 1.1 (ilk adım)
-`;
-}
-
-const AI_RULES = `
-## Yol haritası (PlanTable biçimi)
-- Plan: \`{file}\`. Biçim: https://github.com/oguzdavarci/PlanTable/blob/main/docs/PLAN-FORMAT.md
-- Bir adıma başlarken işaretini \`[/]\` yap. Bitince \`[x]\` yap ve sonuna \`(GG.AA.YYYY)\` ekle.
-- Kullanıcının kararına, testine ya da onayına ihtiyaç varsa \`[?]\` yap ve soruyu alt maddeye yaz.
-- Yeni adım eklerken fazın son numarasından devam et. Eski numaraları değiştirme.
-- Vazgeçilen adımı silme, \`[-]\` yap ve sebebini alt maddeye yaz.
-`;
-
-async function createPlan({ folder, name, relPath, addRules }) {
-  const file = path.resolve(folder, relPath);
-  if (!file.startsWith(path.resolve(folder) + path.sep)) throw new Error('Plan must be inside the project folder');
-  if (fs.existsSync(file)) throw new Error('exists');
-  await fsp.mkdir(path.dirname(file), { recursive: true });
-  await fsp.writeFile(file, template(name || path.basename(folder)), { flag: 'wx' });
-  if (addRules) {
-    const target = ['CLAUDE.md', 'AGENTS.md'].map(n => path.join(folder, n)).find(f => fs.existsSync(f)) || path.join(folder, 'CLAUDE.md');
-    const current = fs.existsSync(target) ? await fsp.readFile(target, 'utf8') : '';
-    if (!current.includes('PlanTable biçimi')) {
-      await fsp.writeFile(target, current + (current && !current.endsWith('\n') ? '\n' : '') + AI_RULES.replace('{file}', path.relative(folder, file)));
-    }
-  }
-  return register(file);
 }
 
 // ---------------------------------------------------------------- editing
@@ -250,16 +201,16 @@ function setupIpc() {
     }
     const stat = await fsp.stat(target);
     if (stat.isFile()) return { id: register(target) };
-    const plans = await findPlans(target);
+    const plans = core.findPlans(target);
     if (plans.length === 1) return { id: register(plans[0]) };
     return { folder: target, name: path.basename(target), plans };
   });
   ipcMain.handle('add-file', (_e, file) => ({ id: register(file) }));
-  ipcMain.handle('create-plan', (_e, opts) => createPlan(opts).then(id => ({ id })));
+  ipcMain.handle('create-plan', (_e, opts) => ({ id: register(core.createPlan(opts)) }));
   ipcMain.handle('remove-project', (_e, id) => {
-    registry = registry.filter(p => idOf(p.file) !== id);
+    const file = fileOf(id);
+    if (file) core.removeFromRegistry(file, dataDir());
     for (const t of temporary) if (idOf(t) === id) temporary.delete(t);
-    saveRegistry();
     watchAll();
     return true;
   });
@@ -365,6 +316,7 @@ app.whenReady().then(async () => {
   const f = flags(argv);
   for (const p of f.plans) temporary.add(p);
   watchAll();
+  watchRegistry();
 
   const i = argv.indexOf('--screenshot');
   if (i >= 0) {

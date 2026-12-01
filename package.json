@@ -18,5 +18,8 @@
   },
   "devDependencies": {
     "electron": "^39.0.0"
+  },
+  "bin": {
+    "plantable": "bin/plantable.js"
   }
 }
