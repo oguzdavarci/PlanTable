@@ -124,8 +124,8 @@ function projectCard(p) {
     </div>
     <div class="col" style="gap:6px;padding:0 16px">
       ${cur ? `<div class="muted ellipsis" style="font-size:12px">${t('now')} <b style="color:var(--Text);font-weight:700">${t('phase')} ${cur.number} · ${md(cur.title)}</b></div>` : ''}
-      ${s.next
-        ? `<div class="next">${box(s.next.status, 16, 'margin-top:1px')}<span class="t"><span class="faint mono">${esc(s.next.id)}</span> ${md(s.next.text)}</span></div>`
+      ${s.next || s.waiting[0]
+        ? (st => `<div class="next">${box(st.status, 16, 'margin-top:1px')}<span class="t"><span class="faint mono">${esc(st.id)}</span> ${md(st.text)}</span></div>`)(s.next || s.waiting[0])
         : `<div class="next">${box('done', 16, 'margin-top:1px')}<span class="t muted">${s.counts.total ? t('allDone') : t('noSteps')}</span></div>`}
     </div>
     <div class="row faint" style="margin-top:auto;gap:8px;font-size:12px;padding:0 16px">${ico('clock', 13)}${ago(p.mtime)}
@@ -139,7 +139,7 @@ function compactRow(p) {
   return `<div class="row step" data-go="project:${p.id}" style="height:44px;gap:12px;padding:0 14px">
     ${label}<b style="font-weight:700;width:160px" class="ellipsis">${esc(p.project)}</b>
     <div style="width:160px" class="row">${progressBar(s.counts)}</div><span class="mono faint" style="width:36px">${pct(s.counts.progress)}%</span>
-    <span class="muted grow ellipsis">${s.next ? `${t('phase')} ${s.next.phase} · <span class="faint mono">${esc(s.next.id)}</span> ${md(s.next.text)}` : t('allDone')}</span>
+    <span class="muted grow ellipsis">${(st => st ? `${t('phase')} ${st.phase} · <span class="faint mono">${esc(st.id)}</span> ${md(st.text)}` : t('allDone'))(s.next || s.waiting[0])}</span>
     <span class="faint">${ago(p.mtime)}</span></div>`;
 }
 

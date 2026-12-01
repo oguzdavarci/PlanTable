@@ -61,8 +61,8 @@ flowchart LR
   - Plan dosyasının klasörü izlenir, atomik yazmalar da yakalanır; yalnızca değişen proje yeniden okunur
 - [x] 2.6 Açık/koyu tema; `--screenshot` bayrağı (01.12.2026)
   - Kağıt / fosfor tema, sistem teması ya da elle; Türkçe ve İngilizce arayüz (D5). `--screenshot --plan=… --view=… --step=… --theme=… --lang=…`
-- [?] 2.7 Mevcut projelerin yol haritalarının yeni biçime dönüştürülmesi (onayınla, içerik kaybı olmadan)
-  - Onay: mevcut projelerin yol haritaları dönüştürülsün mü? Her repo için ayrı commit; içerik kaybı olmadan, tablolar onay kutulu listeye
+- [x] 2.7 Mevcut projelerin yol haritalarının yeni biçime dönüştürülmesi (onayınla, içerik kaybı olmadan) (01.12.2026)
+  - Onaylandı. Her repoda ayrı commit; tablolar onay kutulu listeye, kelime karşılaştırmasıyla içerik kaybı olmadığı denetlendi. DesignTable'ın yol haritası yoktu, README ve git geçmişinden çıkarıldı
 
 **Bitti sayılır:** Sabah uygulamayı açınca bütün projelerin durumu ve benden beklenenler görülüyor.
 
