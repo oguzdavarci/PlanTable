@@ -116,8 +116,9 @@ flowchart LR
   - npm run package: dist/PlanTable-darwin-arm64/PlanTable.app (com.oguzdavarci.plantable, 1.0.0); örnek plan açılınca veri klasörüne kopyalanır
 - [x] 5.4 GitHub Actions: her PR'da test; sürüm etiketinde paket (01.12.2026)
   - Tests: her push ve PR'da npm test (Electron indirilmeden). Release: v* etiketinde macos-14'te test, paket, zip ve GitHub sürümü
-- [?] 5.5 v1.0 sürümü (onayınla)
+- [x] 5.5 v1.0 sürümü (onayınla) (01.12.2026)
   - Onay: v1.0.0 etiketi atılıp GitHub'da sürüm yayınlansın mı? (paket imzasız; sürüm notunda açma yolu yazıyor)
+  - https://github.com/oguzdavarci/PlanTable/releases/tag/v1.0.0 (macOS arm64 zip; GitHub Actions'ta derlendi, indirilip açılarak denendi). Yayından önce depo ve git geçmişi yerel yol ve özel proje adlarından temizlendi
 
 **Bitti sayılır:** Biri README'yi okuyup 5 dakikada kurup kendi projesine bağlayabiliyor.
 
