@@ -27,6 +27,8 @@ const ICONS = {
   terminal: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10l2.5 2-2.5 2M12.5 14.5h4"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   dots: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
   sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>',
 };
 
@@ -36,13 +38,14 @@ customElements.define('pt-ikon', class extends HTMLElement {
   }
 });
 
-// Status icons: shape and color both carry meaning, so they read without color too.
+// Status icons: retro checkboxes. Shape and color both carry meaning, so they read without color too.
+const BOX = (c, fill) => `<rect x="1.75" y="1.75" width="12.5" height="12.5" rx="1.5" fill="${fill || 'var(--Surface)'}" stroke="${c}" stroke-width="1.5"/>`;
 const STATUS = {
-  todo: c => `<circle cx="8" cy="8" r="6.2" fill="none" stroke="${c}" stroke-width="1.6"/>`,
-  doing: c => `<circle cx="8" cy="8" r="6.2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M8 3.4a4.6 4.6 0 0 1 0 9.2z" fill="${c}"/>`,
-  done: c => `<circle cx="8" cy="8" r="7" fill="${c}"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="var(--Surface)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
-  waiting: c => `<circle cx="8" cy="8" r="7" fill="${c}"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.3" fill="none" stroke="var(--Surface)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".85" fill="var(--Surface)"/>`,
-  dropped: c => `<circle cx="8" cy="8" r="6.2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M5 8h6" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+  todo: c => BOX(c),
+  doing: c => BOX(c) + `<path d="M4 12V4h4.2z" fill="${c}"/><path d="M4 12h8V4z" fill="${c}" opacity=".35"/>`,
+  done: c => BOX(c, c) + `<path d="M4.6 8.2l2.3 2.3 4.5-4.8" fill="none" stroke="var(--Surface)" stroke-width="2" stroke-linecap="square"/>`,
+  waiting: c => BOX(c, c) + `<path d="M6.3 6.2c0-1 .8-1.6 1.7-1.6s1.7.6 1.7 1.5c0 1.2-1.6 1.3-1.6 2.6" fill="none" stroke="var(--Surface)" stroke-width="1.6" stroke-linecap="square"/><rect x="7.3" y="10.4" width="1.6" height="1.6" fill="var(--Surface)"/>`,
+  dropped: c => BOX(c) + `<path d="M5 5l6 6M11 5l-6 6" stroke="${c}" stroke-width="1.6"/>`,
 };
 const STATUS_COLOR = { todo: 'var(--Todo)', doing: 'var(--Doing)', done: 'var(--Done)', waiting: 'var(--Waiting)', dropped: 'var(--Dropped)' };
 
@@ -53,14 +56,33 @@ customElements.define('pt-durum', class extends HTMLElement {
   }
 });
 
-// Progress ring for the sidebar project list.
-function ring(p, waiting) {
-  const r = 6, c = 2 * Math.PI * r;
-  return `<svg viewBox="0 0 16 16" width="16" height="16" style="flex:none;transform:rotate(-90deg)">
-    <circle cx="8" cy="8" r="${r}" fill="none" stroke="var(--Line)" stroke-width="2.2"/>
-    <circle cx="8" cy="8" r="${r}" fill="none" stroke="${p >= 1 ? 'var(--Done)' : 'var(--Doing)'}" stroke-width="2.2" stroke-dasharray="${c * p} ${c}" stroke-linecap="round"/>
-  </svg>`;
+// Tiny 5-cell meter for the sidebar project list.
+function meter(p) {
+  const cells = [0, 1, 2, 3, 4].map(i => `<i style="flex:1;background:${p * 5 > i + 0.25 ? (p >= 1 ? 'var(--Done)' : 'var(--Doing)') : 'transparent'}"></i>`).join('');
+  return `<span style="display:flex;gap:1px;width:22px;height:10px;padding:1px;border:1px solid var(--Ink);flex:none">${cells}</span>`;
 }
+
+// App logo: three ticked boxes on a tiny window.
+const LOGO = `<span class="ctr" style="width:20px;height:20px;border:1.5px solid var(--Ink);background:var(--Surface);box-shadow:1.5px 1.5px 0 var(--Ink);flex:none">
+  <svg viewBox="0 0 12 12" width="12" height="12"><rect x="1" y="1" width="3" height="3" fill="var(--Done)"/><rect x="1" y="4.5" width="3" height="3" fill="var(--Doing)"/><rect x="1" y="8" width="3" height="3" fill="var(--Waiting)"/><path d="M5.5 2.5h5.5M5.5 6h4M5.5 9.5h5" stroke="var(--Ink)" stroke-width="1.2"/></svg></span>`;
+
+// Window title: pinstripes on both sides of the name, like an old Mac window.
+function titleBar(extra = '') {
+  return `<div class="row" style="height:52px;padding-left:72px;gap:8px;flex:none">
+    <div class="stripes grow"></div>${LOGO}<span style="font-family:var(--Mono);font-weight:700;font-size:13px">PlanTable</span><div class="stripes grow"></div>${extra}</div>`;
+}
+
+// Refresh + theme toggle; the icon follows the current theme (sun in dark, moon in light).
+customElements.define('pt-tools', class extends HTMLElement {
+  connectedCallback() {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--Bg').trim();
+    const dark = /^#([0-3])/.test(bg);
+    this.style.cssText = 'display:inline-flex;gap:6px;flex:none';
+    this.innerHTML = `
+      <span class="btn icon" title="Yenile (⌘R)"><pt-ikon ad="refresh"></pt-ikon></span>
+      <span class="btn icon" title="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}"><pt-ikon ad="${dark ? 'sun' : 'moon'}"></pt-ikon></span>`;
+  }
+});
 
 const PROJECTS = [
   { id: 'plantable', ad: 'PlanTable', p: 0.27, w: 1 },
@@ -73,30 +95,28 @@ const PROJECTS = [
 customElements.define('pt-sidebar', class extends HTMLElement {
   connectedCallback() {
     const on = this.getAttribute('aktif') || '';
+    const sel = id => on === id ? 'background:var(--Ink);color:var(--Bg)' : 'color:var(--Text)';
     const item = (id, icon, text, extra = '', target = id) => `
-      <div class="row" ${target ? `data-hedef="${target}"` : ''} style="height:30px;gap:9px;padding:0 10px;border-radius:7px;font-weight:550;${on === id ? 'background:var(--Hover);color:var(--Text)' : 'color:var(--Muted)'}">
+      <div class="row" ${target ? `data-hedef="${target}"` : ''} style="height:30px;gap:9px;padding:0 10px;border-radius:2px;font-weight:700;${sel(id)}">
         <pt-ikon ad="${icon}" style="width:16px;height:16px"></pt-ikon><span class="grow">${text}</span>${extra}
       </div>`;
-    this.style.cssText = 'width:232px;flex:none;height:100%;background:var(--Sidebar);border-right:1px solid var(--Line);display:flex;flex-direction:column;padding:0 10px 12px';
+    this.style.cssText = 'width:232px;flex:none;height:100%;background:var(--Sidebar);border-right:1.5px solid var(--Ink);display:flex;flex-direction:column;padding:0 0 12px';
     this.innerHTML = `
-      <div class="row" style="height:52px;padding-left:72px;gap:8px">
-        <span style="width:16px;height:16px;border-radius:4.5px;background:linear-gradient(135deg,var(--Doing),var(--Done))"></span>
-        <span style="font-weight:700;letter-spacing:-.1px">PlanTable</span>
+      <div style="padding:0 12px;border-bottom:1.5px solid var(--Ink);background:var(--Surface)">${titleBar()}</div>
+      <div class="col" style="gap:2px;margin-top:12px;padding:0 10px">
+        ${item('dashboard', 'grid', 'Pano', '<span class="mono" style="opacity:.6">5</span>')}
+        ${item('waiting', 'inbox', 'Senden bekleyenler', '<span class="chip waiting" style="height:18px;padding:0 5px">3</span>')}
       </div>
-      <div class="col" style="gap:2px;margin-top:6px">
-        ${item('dashboard', 'grid', 'Pano', '<span class="faint">5</span>')}
-        ${item('waiting', 'inbox', 'Senden bekleyenler', '<span class="chip waiting" style="height:18px;padding:0 6px">3</span>')}
-      </div>
-      <div class="label" style="margin:22px 10px 6px">Projeler</div>
-      <div class="col" style="gap:2px">
+      <div class="label" style="margin:22px 20px 6px">Projeler</div>
+      <div class="col" style="gap:2px;padding:0 10px">
         ${PROJECTS.map(p => `
-          <div class="row" data-hedef="project" style="height:30px;gap:9px;padding:0 10px;border-radius:7px;${on === p.id ? 'background:var(--Hover)' : ''};${p.paused ? 'opacity:.6' : ''}">
-            ${ring(p.p)}<span class="grow ellipsis" style="font-weight:${on === p.id ? 650 : 500}">${p.ad}</span>
-            ${p.w ? `<span style="width:7px;height:7px;border-radius:4px;background:var(--Waiting)"></span>` : ''}
+          <div class="row" data-hedef="project" style="height:30px;gap:9px;padding:0 10px;border-radius:2px;${sel(p.id)};${p.paused ? 'opacity:.55' : ''}">
+            ${meter(p.p)}<span class="grow ellipsis" style="font-weight:${on === p.id ? 700 : 400}">${p.ad}</span>
+            ${p.w ? `<span style="width:7px;height:7px;background:var(--Waiting);outline:1px solid var(--Ink)"></span>` : ''}
           </div>`).join('')}
       </div>
       <div class="grow"></div>
-      <div class="col" style="gap:2px">
+      <div class="col" style="gap:2px;padding:0 10px">
         ${item('add', 'plus', 'Proje ekle', '', 'new-plan')}
         ${item('settings', 'gear', 'Ayarlar', '<span class="kbd">⌘,</span>', '')}
       </div>`;
@@ -136,12 +156,12 @@ customElements.define('pt-plan', class extends HTMLElement {
       const done = p.list ? p.list.filter(s => s[1] === 'done').length : p.done;
       const state = done === total ? 'done' : (p.open || done) ? 'doing' : 'todo';
       return `
-        <div class="row" style="height:40px;gap:10px;padding:0 12px;border-radius:8px${p.open ? '' : ';color:var(--Muted)'}">
+        <div class="row" style="height:38px;gap:10px;padding:0 12px;border-radius:2px${p.open ? '' : ';color:var(--Muted)'}">
           <pt-ikon ad="${p.open ? 'chevronDown' : 'chevronRight'}" style="width:14px;height:14px;color:var(--Faint)"></pt-ikon>
           <pt-durum d="${state}"></pt-durum>
           <span class="faint" style="width:38px">Faz ${p.n}</span>
           <span class="grow" style="font-weight:${p.open ? 650 : 550};color:var(--Text)${state === 'done' ? ';opacity:.6' : ''}">${p.t}</span>
-          <div class="bar" style="width:90px;height:4px"><i style="width:${(done / total) * 100}%"></i></div>
+          <div class="bar thin" style="width:90px"><i style="width:${(done / total) * 100}%"></i></div>
           <span class="mono faint" style="width:34px;text-align:right">${done}/${total}</span>
         </div>`;
     };
