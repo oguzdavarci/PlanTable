@@ -1,0 +1,21 @@
+{
+  "name": "plantable",
+  "productName": "PlanTable",
+  "version": "0.1.0",
+  "description": "A simple desktop tool to track project roadmaps (phases and steps) kept as markdown in your repos, built to work with AI coding agents",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oguzdavarci/PlanTable.git"
+  },
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "screenshot": "electron . --screenshot"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}

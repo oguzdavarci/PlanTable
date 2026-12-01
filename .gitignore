@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+# Claude için yerel notlar; depoya girmez
+CLAUDE.md
+CLAUDE.local.md

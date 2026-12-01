@@ -1,0 +1,105 @@
+---
+project: PlanTable
+status: active
+---
+
+# 02 · Yol Haritası (01.12.2026, taslak)
+
+**Ana ilke:** Önce çekirdek ve **salt okunur pano** (bütün projeleri tek yerde görmek hemen işe yarar), sonra uygulamadan düzenleme,
+sonra yapay zeka araçları (CLI + MCP), en son yayın. Yapay zeka ilk günden dosyayı doğrudan yazabildiği için araçlar beklemeyi gerektirmez.
+
+Bu dosya, önerilen plan biçiminin (bkz. `01-REQUIREMENTS.md`) ilk örneğidir; PlanTable kendi planını da gösterecek.
+
+```mermaid
+flowchart LR
+  F0["Faz 0<br/>Hazırlık"] --> F1["Faz 1<br/>Çekirdek"] --> F2["Faz 2<br/>Pano"]
+  F2 --> F3["Faz 3<br/>Düzenleme"] --> F4["Faz 4<br/>Yapay zeka"] --> F5["Faz 5<br/>v1.0 yayın"] --> F6["Faz 6<br/>Sonrası"]
+```
+
+## Faz 0 · Hazırlık
+
+**Hedef:** Kod yazmadan önce kararların verilmiş, biçimin yazılmış olması.
+
+- [x] 0.1 İsterler, yol haritası ve kararlar (01.12.2026)
+  - D1–D7: bütün öneriler kabul edildi
+- [x] 0.2 Benzer araçlara kısa bakış (Backlog.md, Task Master, GitHub Projects): `04-SIMILAR-TOOLS.md` (01.12.2026)
+- [x] 0.3 Biçim belgesi `docs/PLAN-FORMAT.md` ve örnek proje `examples/coffee-shop/` (01.12.2026)
+- [/] 0.4 Repo: `git init`, GitHub'da public depo, MIT `LICENSE`, `.gitignore`, `CLAUDE.md`
+  - Yerelde tamam (git init, LICENSE, .gitignore, CLAUDE.md); ilk commit ve GitHub'da public depo kaldı
+- [x] 0.5 Electron iskeleti (DesignTable'daki yapı), boş pencere açılıyor (01.12.2026)
+  - `npx electron . --screenshot out.png` ile ekran görüntüsü alınabiliyor
+
+**Bitti sayılır:** Kararlar cevaplı, biçim yazılı, boş uygulama açılıyor.
+
+## Faz 1 · Çekirdek (`core/`)
+
+**Hedef:** Electron'a bağımlı olmayan, testli okuma/yazma modülü. Uygulama, CLI ve MCP bunu kullanır.
+
+- [x] 1.1 Okuyucu: frontmatter, fazlar, adımlar, durum işaretleri, alt maddeler, tarih, hedef ve bitti sayılır (01.12.2026)
+- [x] 1.2 Hesaplar: faz ve proje ilerlemesi, sıradaki adım, bekleyenler (01.12.2026)
+- [x] 1.3 Yazıcı: durum değiştirme, metin düzenleme, adım ekleme/silme, not ekleme; sadece ilgili satır değişir (01.12.2026)
+  - Atomik yazma (geçici dosya + yeniden adlandırma) ve çakışma koruması `core/io.js`te
+- [x] 1.4 Doğrulayıcı: tekrar eden numara, numarasız adım, tanınmayan işaret; satır numarasıyla uyarı (01.12.2026)
+- [x] 1.5 Testler: örnek dosyalar, "oku-yaz, dosya birebir aynı" testi, Türkçe karakterler (01.12.2026)
+  - 23 test yeşil (`npm test`). iki gerçek yol haritası bellekte dönüştürülüp okundu; sıradaki adımlar dokümanlardakiyle aynı çıktı
+
+**Bitti sayılır:** Bütün testler yeşil; örnek plan ve bu yol haritası hatasız okunuyor. Gerçek projelerin dönüştürülmüş yol haritaları yerelde denenir (başka repolara ait oldukları için depoya girmez).
+
+## Faz 2 · Pano (salt okunur)
+
+**Hedef:** Tek pencerede bütün projelerin nerede olduğunu görmek.
+
+- [ ] 2.1 Proje listesi: dosya ya da klasör ekle/çıkar, uygulama ayarlarında saklanır
+- [ ] 2.2 Pano: proje kartları (ilerleme, şu anki faz, sıradaki adım, bekleyen sayısı, son değişiklik)
+- [ ] 2.3 Proje görünümü: fazlar, adımlar, durum ikonları; adım not paneli
+- [ ] 2.4 "Senden bekleyenler" listesi (bütün projelerdeki `[?]` adımlar)
+- [ ] 2.5 Canlı yenileme: dosya değişince ekran güncellenir
+- [ ] 2.6 Açık/koyu tema; `--arayuz-goruntusu` bayrağı
+- [ ] 2.7 Mevcut projelerin yol haritalarının yeni biçime dönüştürülmesi (onayınla, içerik kaybı olmadan)
+
+**Bitti sayılır:** Sabah uygulamayı açınca bütün projelerin durumu ve benden beklenenler görülüyor.
+
+## Faz 3 · Uygulamadan düzenleme
+
+**Hedef:** Günlük takip için dosyayı elle açmaya gerek kalmaması.
+
+- [ ] 3.1 Durum değiştirme (tık ve sağ tık menüsü); bitince tarih otomatik
+- [ ] 3.2 Adım ekleme, metin düzenleme, silme; yeni adıma sıradaki numara
+- [ ] 3.3 Not ekleme; `[?]` yaparken soru alanı
+- [ ] 3.4 Faz ekleme; adımı başka faza taşıma
+- [ ] 3.5 Çakışma koruması: dosya bu arada değiştiyse üzerine yazma, yeniden oku
+- [ ] 3.6 Son değişikliği geri alma
+
+**Bitti sayılır:** Bir haftalık takip sadece uygulamadan ve yapay zekadan yapılıyor, dosyada bozulma yok.
+
+## Faz 4 · Yapay zeka bağlantısı
+
+**Hedef:** Herhangi bir oturumdan "hangi projede neredeyiz?" sorusunun cevaplanması ve yapay zekanın adımları kendi işaretlemesi.
+
+- [ ] 4.1 CLI: `list`, `show`, `next`, `set`, `add`, `note`, `validate`, `init`; `--json` çıktısı
+- [ ] 4.2 MCP sunucusu (stdio): projeleri listele, plan oku, sıradaki adım, adım güncelle/ekle, not ekle, bekleyenler
+- [ ] 4.3 Çalışma notu şablonu (`CLAUDE.md` / `AGENTS.md` için kısa kurallar)
+- [ ] 4.4 Tek komutla Claude Code'a ekleme (`claude mcp add …`) ve README'de anlatım
+- [ ] 4.5 Gerçek deneme: bir adım Claude Code ile baştan sona araçla işaretleniyor
+- [ ] 4.6 `init`: Faz 0 ile başlayan yeni proje şablonu (yol haritası + kararlar)
+
+**Bitti sayılır:** Claude Code başka bir projedeyken bile bütün planları okuyup güncelleyebiliyor.
+
+## Faz 5 · v1.0 yayın
+
+- [ ] 5.1 README (İngilizce) + README.tr.md; ekran görüntüleri `examples/` projesinden
+- [ ] 5.2 Arayüzün İngilizcesi (D5'e bağlı)
+- [ ] 5.3 macOS paketi (arm64) ve ikon
+- [ ] 5.4 GitHub Actions: her PR'da test; sürüm etiketinde paket
+- [ ] 5.5 v1.0 sürümü (onayınla)
+
+**Bitti sayılır:** Biri README'yi okuyup 5 dakikada kurup kendi projesine bağlayabiliyor.
+
+## Faz 6 · Sonrası (isteğe bağlı)
+
+- [ ] 6.1 Kanban görünümü (duruma göre sütunlar)
+- [ ] 6.2 Etkinlik akışı: git geçmişinden "ne zaman ne bitti"
+- [ ] 6.3 Arama ve filtre
+- [ ] 6.4 DesignTable bağlantısı: adımdan ilgili ekrana
+- [ ] 6.5 Windows ve Linux paketleri
+- [ ] 6.6 Menü çubuğu kısayolu: sıradaki adımlar ve bekleyenler
