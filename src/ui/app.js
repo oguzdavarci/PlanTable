@@ -406,6 +406,18 @@ function toast() {
 function modal() {
   const m = S.modal;
   if (!m) return '';
+  if (m.kind === 'confirm-remove') {
+    return `<div class="modal-bg" data-act="close-modal"></div><div class="popover col modal" style="padding:0 24px 20px">
+      <div class="row" style="height:28px;gap:8px;margin:0 -24px 16px;padding:0 10px;border-bottom:1.5px solid var(--Ink)">
+        <span data-act="close-modal" style="width:12px;height:12px;border:1.5px solid var(--Ink);cursor:pointer"></span><div class="stripes grow"></div>
+        <span class="mono" style="font-weight:700">${t('remove')}</span><div class="stripes grow"></div></div>
+      <div class="h2" style="font-size:16px;margin-bottom:8px">${esc(t('removeTitle', m.name))}</div>
+      <div class="muted">${t('removeHelp')}</div>
+      <div class="mono faint" style="margin-top:8px;word-break:break-all">${esc(m.file.replace(/^\/Users\/[^/]+/, '~'))}</div>
+      <div class="row" style="gap:8px;margin-top:18px"><span class="grow"></span>
+        <button class="btn" data-act="close-modal" id="modal-default">${t('cancel')}</button>
+        <button class="btn primary" data-act="remove-ok" style="background:var(--Danger);color:#fff">${ico('trash')}${t('remove')}</button></div></div>`;
+  }
   if (m.kind === 'prompt' || m.kind === 'confirm-delete') {
     const inner = m.kind === 'prompt'
       ? `<div class="h2" style="font-size:16px;margin-bottom:4px">${esc(m.title)}</div>
@@ -643,7 +655,20 @@ async function onAction(act, el) {
     case 'close-detail': S.stepId = null; render(); break;
     case 'open-file': pt.openFile(S.projectId); break;
     case 'show-in-folder': pt.showInFolder(S.projectId); break;
-    case 'remove': await pt.removeProject(arg); if (S.projectId === arg) { S.projectId = null; S.view = 'dashboard'; } await loadAll(); render(); break;
+    case 'remove': {
+      // Only takes the plan off PlanTable's list; the file and the repo stay. Ask first anyway.
+      const target = project(arg);
+      if (target) { S.modal = { kind: 'confirm-remove', id: target.id, name: target.project, file: target.file }; render(); }
+      break;
+    }
+    case 'remove-ok': {
+      const id = S.modal.id;
+      S.modal = null;
+      await pt.removeProject(id);
+      if (S.projectId === id) { S.projectId = null; S.stepId = null; S.view = 'dashboard'; }
+      await loadAll();
+      render(); break;
+    }
 
     // editing
     case 'status-menu': {
