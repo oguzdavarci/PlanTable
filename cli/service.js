@@ -13,14 +13,10 @@ class UserError extends Error {
 
 function parseFile(file) {
   const text = fs.readFileSync(file, 'utf8');
-  return core.parsePlan(text, { fallbackName: path.basename(path.dirname(file)) });
+  return core.parsePlan(text, { fallbackName: core.repoName(file) });
 }
 
-function repoName(file) {
-  // .../my-app/docs/ROADMAP.md -> my-app
-  const dir = path.dirname(file);
-  return path.basename(path.basename(dir) === 'docs' ? path.dirname(dir) : dir);
-}
+const repoName = core.repoName;
 
 /** Registered plans with their names; unreadable files are listed with ok: false. */
 function registered() {

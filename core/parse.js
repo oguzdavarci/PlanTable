@@ -19,6 +19,15 @@ const RE = {
   noteItem: /^[-*+] (?:\[(.)\] )?(.*)$/,
 };
 
+// "King · Yol Haritası" -> "King". Numbers ("01 · …") and generic words ("Yol Haritası", "Roadmap") are not names;
+// a title made only of those gives null, so the caller falls back to the repo folder name.
+const GENERIC_TITLE = /^(yol haritas[ıi]|roadmap|plan)(?![\p{L}\p{N}])/iu;
+function nameFromTitle(title) {
+  if (!title) return null;
+  const parts = title.split(/\s+·\s+/).map(s => s.trim()).filter(p => p && !/^\d+$/.test(p) && !GENERIC_TITLE.test(p));
+  return parts[0] || null;
+}
+
 function splitLines(text) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const finalNewline = text.endsWith('\n');
@@ -179,7 +188,7 @@ function parsePlan(text, opts = {}) {
     ...split,
     frontmatter,
     title,
-    project: fm.project || (title ? title.split(/\s+·\s+/)[0] : null) || opts.fallbackName || null,
+    project: fm.project || nameFromTitle(title) || opts.fallbackName || null,
     status: fm.status || 'active',
     phases,
     steps,
@@ -187,4 +196,4 @@ function parsePlan(text, opts = {}) {
   };
 }
 
-module.exports = { parsePlan, splitLines, joinLines, parseStepBody, MARKERS, MARKER_OF, STATUSES, PROJECT_STATUSES, RE };
+module.exports = { parsePlan, nameFromTitle, splitLines, joinLines, parseStepBody, MARKERS, MARKER_OF, STATUSES, PROJECT_STATUSES, RE };

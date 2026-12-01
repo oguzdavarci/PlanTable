@@ -66,6 +66,16 @@ test('project name falls back to the title, then the folder name', () => {
   assert.equal(core.parsePlan('## Phase 1: A\n', { fallbackName: 'folder' }).project, 'folder');
 });
 
+test('numbered or generic titles are not names: the repo folder is used', () => {
+  assert.equal(core.nameFromTitle('King · Yol Haritası'), 'King');
+  assert.equal(core.nameFromTitle('01 · Yol Haritası (28.11.2026)'), null);
+  assert.equal(core.nameFromTitle('02 · Roadmap'), null);
+  assert.equal(core.nameFromTitle('Weather App · Roadmap'), 'Weather App');
+  assert.equal(core.parsePlan('# 01 · Yol Haritası\n\n## Faz 1 · A\n', { fallbackName: 'Batak' }).project, 'Batak');
+  assert.equal(core.repoName('/x/batak/docs/01-ROADMAP.md'), 'batak');
+  assert.equal(core.repoName('/x/batak/ROADMAP.md'), 'batak');
+});
+
 test('accepts English phase headings and separators', () => {
   const p = core.parsePlan('## Phase 3: Launch\n\n**Goal:** ship\n\n- [X] 3.1 Store page\n\n**Done when:** live\n');
   assert.equal(p.phases[0].number, 3);

@@ -15,11 +15,17 @@ class PlanConflictError extends Error {
   }
 }
 
+// .../my-app/docs/ROADMAP.md -> "my-app"; .../my-app/ROADMAP.md -> "my-app".
+function repoName(file) {
+  const dir = path.dirname(path.resolve(file));
+  return path.basename(path.basename(dir).toLowerCase() === 'docs' ? path.dirname(dir) : dir) || null;
+}
+
 const hashOf = text => crypto.createHash('sha1').update(text).digest('hex');
 
 async function readPlan(file) {
   const text = await fsp.readFile(file, 'utf8');
-  const fallbackName = path.basename(path.dirname(path.resolve(file))) || null;
+  const fallbackName = repoName(file);
   return { file, text, hash: hashOf(text), plan: parsePlan(text, { fallbackName }) };
 }
 
@@ -53,4 +59,4 @@ async function updatePlan(file, change) {
   return { ...(typeof result === 'object' ? result : {}), text: next, hash: newHash, changed: true };
 }
 
-module.exports = { readPlan, writePlan, updatePlan, hashOf, PlanConflictError };
+module.exports = { readPlan, writePlan, updatePlan, hashOf, repoName, PlanConflictError };
