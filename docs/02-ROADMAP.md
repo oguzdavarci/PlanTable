@@ -98,8 +98,9 @@ flowchart LR
 - [x] 4.4 Tek komutla Claude Code'a ekleme (`claude mcp add …`) ve README'de anlatım (01.12.2026)
   - Onay: PlanTable MCP sunucusu Claude Code ayarlarına (user scope) eklensin mi? README kısmı hazır
   - `claude mcp add plantable --scope user` ile eklendi; `claude mcp list`: Connected
-- [?] 4.5 Gerçek deneme: bir adım Claude Code ile baştan sona araçla işaretleniyor
+- [x] 4.5 Gerçek deneme: bir adım Claude Code ile baştan sona araçla işaretleniyor (01.12.2026)
   - 4.4 onaylanınca: yeni bir Claude Code oturumunda bir adımı araçla başlatıp bitirme denemesi (önce örnek planın bir kopyasında)
+  - MCP araçları gerçek oturumda örnek planın kopyasında denendi: next_step, set_step_status (doing/done, notsuz waiting reddedildi), add_step, add_note, list_waiting doğru yazdı; validate_plan hatasız
 - [x] 4.6 `init`: Faz 0 ile başlayan yeni proje şablonu (yol haritası + kararlar) (01.12.2026)
   - `plantable init [klasör] --name --path --rules`; mevcut planın üzerine yazmaz, planı kayda ekler
 
