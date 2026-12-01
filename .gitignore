@@ -4,3 +4,5 @@ dist/
 # Claude için yerel notlar; depoya girmez
 CLAUDE.md
 CLAUDE.local.md
+# icon render intermediates
+build/icon-source/icon.iconset/

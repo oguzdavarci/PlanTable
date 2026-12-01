@@ -68,49 +68,49 @@
       "id": "welcome",
       "ad": "İlk açılış",
       "dosya": "screens/welcome.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Hiç proje yokken. Proje klasörü seç ya da örnek projeyi aç."
     },
     {
       "id": "new-plan",
       "ad": "Plan bulunamadı",
       "dosya": "screens/new-plan.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Seçilen klasörde yol haritası yoksa: şablonla oluştur ya da dosya seç."
     },
     {
       "id": "dashboard",
       "ad": "Pano",
       "dosya": "screens/dashboard.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Bütün projeler: ilerleme, faz şeridi, şu anki faz, sıradaki adım, bekleyenler."
     },
     {
       "id": "waiting",
       "ad": "Senden bekleyenler",
       "dosya": "screens/waiting.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Bütün projelerdeki [?] adımlar. Cevap not olarak yazılır, yapay zeka okur."
     },
     {
       "id": "project",
       "ad": "Proje",
       "dosya": "screens/project.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Fazlar; biten fazlar kapalı, şu anki faz açık. Adım ekleme satırı."
     },
     {
       "id": "step-detail",
       "ad": "Adım detayı",
       "dosya": "screens/step-detail.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Sağ panel: durum, notlar, alt görevler, not ekleme, dosyadaki yeri."
     },
     {
       "id": "status-menu",
       "ad": "Durum menüsü",
       "dosya": "screens/status-menu.html",
-      "durum": "taslak",
+      "durum": "maket",
       "not": "Durum ikonuna tıklayınca ya da sağ tıkta. Kısayollar 1–5. Çakışma bildirimi örneği."
     }
   ],

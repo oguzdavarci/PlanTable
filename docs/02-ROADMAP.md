@@ -28,9 +28,9 @@ flowchart LR
   - https://github.com/oguzdavarci/PlanTable (public)
 - [x] 0.5 Electron iskeleti (DesignTable'daki yapı), boş pencere açılıyor (01.12.2026)
   - `npx electron . --screenshot out.png` ile ekran görüntüsü alınabiliyor
-- [?] 0.6 Arayüz tasarımı: `design/` klasöründe DesignTable projesi (ekranlar, akış, bileşenler), onayınla
+- [x] 0.6 Arayüz tasarımı: `design/` klasöründe DesignTable projesi (ekranlar, akış, bileşenler), onayınla (01.12.2026)
   - 7 ekran, ana akış ve bileşen sayfası `design/` klasöründe (DesignTable ile açılır); açık ve koyu tema
-  - Onay: ekranlar uygun mu? Onaylanınca durumları "maket" olur ve Faz 2 bu tasarıma göre yapılır
+  - Retro görünüm (kağıt / fosfor), her ekranda yenile ve tema butonu; onaylandı
 
 **Bitti sayılır:** Kararlar cevaplı, biçim yazılı, boş uygulama açılıyor.
 
@@ -52,13 +52,17 @@ flowchart LR
 
 **Hedef:** Tek pencerede bütün projelerin nerede olduğunu görmek.
 
-- [ ] 2.1 Proje listesi: dosya ya da klasör ekle/çıkar, uygulama ayarlarında saklanır
-- [ ] 2.2 Pano: proje kartları (ilerleme, şu anki faz, sıradaki adım, bekleyen sayısı, son değişiklik)
-- [ ] 2.3 Proje görünümü: fazlar, adımlar, durum ikonları; adım not paneli
-- [ ] 2.4 "Senden bekleyenler" listesi (bütün projelerdeki `[?]` adımlar)
-- [ ] 2.5 Canlı yenileme: dosya değişince ekran güncellenir
-- [ ] 2.6 Açık/koyu tema; `--arayuz-goruntusu` bayrağı
-- [ ] 2.7 Mevcut projelerin yol haritalarının yeni biçime dönüştürülmesi (onayınla, içerik kaybı olmadan)
+- [x] 2.1 Proje listesi: dosya ya da klasör ekle/çıkar, uygulama ayarlarında saklanır (01.12.2026)
+  - Klasör ya da .md seçilir ya da pencereye sürüklenir; plan yoksa şablonla oluşturulur (istenirse CLAUDE.md kuralları da eklenir)
+- [x] 2.2 Pano: proje kartları (ilerleme, şu anki faz, sıradaki adım, bekleyen sayısı, son değişiklik) (01.12.2026)
+- [x] 2.3 Proje görünümü: fazlar, adımlar, durum ikonları; adım not paneli (01.12.2026)
+- [x] 2.4 "Senden bekleyenler" listesi (bütün projelerdeki `[?]` adımlar) (01.12.2026)
+- [x] 2.5 Canlı yenileme: dosya değişince ekran güncellenir (01.12.2026)
+  - Plan dosyasının klasörü izlenir, atomik yazmalar da yakalanır; yalnızca değişen proje yeniden okunur
+- [x] 2.6 Açık/koyu tema; `--screenshot` bayrağı (01.12.2026)
+  - Kağıt / fosfor tema, sistem teması ya da elle; Türkçe ve İngilizce arayüz (D5). `--screenshot --plan=… --view=… --step=… --theme=… --lang=…`
+- [?] 2.7 Mevcut projelerin yol haritalarının yeni biçime dönüştürülmesi (onayınla, içerik kaybı olmadan)
+  - Onay: mevcut projelerin yol haritaları dönüştürülsün mü? Her repo için ayrı commit; içerik kaybı olmadan, tablolar onay kutulu listeye
 
 **Bitti sayılır:** Sabah uygulamayı açınca bütün projelerin durumu ve benden beklenenler görülüyor.
 

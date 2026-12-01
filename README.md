@@ -4,7 +4,14 @@ Projelerin yol haritalarını (Faz → adım 1.1, 1.2 …) tek yerden takip eden
 Plan, her projenin kendi reposundaki markdown dosyasında durur; PlanTable onu okur, gösterir, düzenler.
 Yapay zeka (Claude Code vb.) aynı dosyayı doğrudan ya da CLI/MCP üzerinden günceller. MIT lisanslı olacak.
 
-Durum: **Faz 1 (çekirdek) tamam; sırada Faz 2 (pano).** Testler: `npm test`. Uygulama: `npm start`.
+Durum: **Faz 2 (salt okunur pano) tamam; sırada Faz 3 (uygulamadan düzenleme).**
+
+```bash
+npm install
+npm start        # uygulama
+npm test         # çekirdek testleri
+npm run icon     # build/icon.icns'i yeniden üretir
+```
 
 - [İsterler](docs/01-REQUIREMENTS.md)
 - [Yol haritası](docs/02-ROADMAP.md)

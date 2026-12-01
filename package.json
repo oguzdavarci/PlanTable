@@ -13,7 +13,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "screenshot": "electron . --screenshot"
+    "screenshot": "electron . --screenshot",
+    "icon": "electron build/icon-source/render.js"
   },
   "devDependencies": {
     "electron": "^39.0.0"
