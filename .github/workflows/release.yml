@@ -1,0 +1,37 @@
+name: Release
+
+# Push a version tag (git tag v1.0.0 && git push origin v1.0.0) to build the macOS app and publish a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-14   # Apple Silicon runner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Zip the app
+        run: ditto -c -k --keepParent dist/PlanTable-darwin-arm64/PlanTable.app "PlanTable-${GITHUB_REF_NAME}-mac-arm64.zip"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **macOS (Apple Silicon):** download the zip below, unzip, move PlanTable.app to Applications.
+          The app is not signed yet. If macOS says it cannot be opened, run once:
+          `xattr -dr com.apple.quarantine /Applications/PlanTable.app`
+
+          **CLI and MCP server:** clone the repo and follow the README (Node.js 20+).
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "PlanTable-${GITHUB_REF_NAME}-mac-arm64.zip" \
+            --title "PlanTable ${GITHUB_REF_NAME}" --notes-file notes.md --generate-notes

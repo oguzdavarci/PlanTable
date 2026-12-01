@@ -1,53 +1,145 @@
-# PlanTable
+<p align="center">
+  <img src="build/icon-source/icon-1024.png" width="96" alt="PlanTable icon">
+</p>
 
-Projelerin yol haritalarını (Faz → adım 1.1, 1.2 …) tek yerden takip eden sade masaüstü aracı.
-Plan, her projenin kendi reposundaki markdown dosyasında durur; PlanTable onu okur, gösterir, düzenler.
-Yapay zeka (Claude Code vb.) aynı dosyayı doğrudan ya da CLI/MCP üzerinden günceller. MIT lisanslı olacak.
+<h1 align="center">PlanTable</h1>
 
-Durum: **Faz 4 (yapay zeka bağlantısı) neredeyse tamam: CLI ve MCP sunucusu hazır.**
+<p align="center">
+  <b>Project roadmaps in your repos, in one window.</b><br>
+  Phases and numbered steps kept as plain markdown, a small desktop app to follow them,<br>
+  and a CLI + MCP server so your AI coding agent keeps them up to date.<br><br>
+  <b>English</b> · <a href="README.tr.md">Türkçe</a>
+</p>
 
-```bash
-npm install
-npm start        # uygulama
-npm test         # çekirdek testleri
-npm run icon     # build/icon.icns'i yeniden üretir
+![All projects on the dashboard](docs/images/dashboard.png)
+
+Most projects start with a roadmap: Phase 0 · Preparation, Phase 1 · Core, steps 1.1, 1.2, 1.3… PlanTable keeps that
+roadmap where it already lives, as a markdown file in the project's own repo, and shows every project in one place:
+where each one is, what is next, and **what is waiting for you**.
+
+It is not Asana or ClickUp. No accounts, no cloud, no teams. One person, a few repos, and an AI agent doing much of
+the work. Free, offline, MIT licensed.
+
+## What it does
+
+- **Dashboard:** every project with its progress, a phase strip, the current phase and the next step.
+- **Waiting for you:** steps your agent stopped at because it needs your decision, test or approval, across all projects.
+  Type your answer there; it goes into the plan as a note and the agent reads it next session.
+- **Project view:** phases (done ones folded), steps, notes and subtasks, the phase goal and "done when".
+- **Editing:** change a status from the menu or with keys 1–5, add steps inline (N), edit (Enter), add notes,
+  add phases, move a step to another phase, delete with confirmation. ⌘Z undoes.
+- **Live:** when your agent writes the file, the window updates. If the file changed while you were editing,
+  your change is not written over it.
+- **For AI agents:** an MCP server and a CLI that read and edit plans without breaking the format.
+- **Paper and phosphor themes**, English and Turkish.
+
+![Status menu](docs/images/menu.png)
+
+## The plan file
+
+A plan is an ordinary markdown file, e.g. `docs/ROADMAP.md`. It reads fine on GitHub and in any editor.
+
+```markdown
+---
+project: Weather App
+status: active
+---
+
+## Phase 1 · Today
+
+**Goal:** Current weather for the chosen city.
+
+- [x] 1.1 Location permission and city search (18.11.2026)
+- [/] 1.2 Hourly chart
+  - Temperature line done, rain bars left
+- [?] 1.3 Units setting
+  - Decision: follow the locale, or ask on first launch?
+- [ ] 1.4 Offline cache
+- [-] 1.5 Widgets (20.11.2026)
+
+**Done when:** Today's weather shows without network after the first load.
 ```
 
-- [İsterler](docs/01-REQUIREMENTS.md)
-- [Yol haritası](docs/02-ROADMAP.md)
-- [Kararlar](docs/03-DECISIONS.md)
-- [Plan biçimi](docs/PLAN-FORMAT.md)
-- [Benzer araçlar](docs/04-SIMILAR-TOOLS.md)
-- [Arayüz tasarımı](design/) (DesignTable projesi)
+| Marker | Status |
+|---|---|
+| `[ ]` | To do |
+| `[/]` | In progress |
+| `[x]` | Done (date at the end) |
+| `[?]` | Waiting for you: decision, test or approval; the question goes in a note |
+| `[-]` | Dropped |
 
-## Yapay zeka bağlantısı
+`Phase` and Turkish `Faz` both work. Progress, the next step and the current phase are computed, never written.
+Full format: [`docs/PLAN-FORMAT.md`](docs/PLAN-FORMAT.md) (Turkish). Examples: [`examples/`](examples).
 
-Plan dosyası düz markdown olduğu için her yapay zeka onu doğrudan düzenleyebilir. PlanTable ayrıca bir CLI ve
-bir MCP sunucusu verir: biçimi bozmadan, çakışma korumasıyla ve tek komutla adım işaretlemek için.
-Uygulama açıksa her değişiklik ekrana anında yansır.
+## Getting started
 
-**Claude Code'a ekleme** (bir kez, bütün projelerde geçerli; PlanTable klasöründe çalıştır):
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+git clone https://github.com/oguzdavarci/PlanTable.git
+cd PlanTable
+npm install
+npm start
+```
+
+Click **Choose project folder** and pick a repo that has a `docs/*ROADMAP*.md` file, or let PlanTable create one
+from the template. **Open the example** shows a sample plan.
+
+To build the macOS app (Apple Silicon): `npm run package` → `dist/PlanTable-darwin-arm64/PlanTable.app`.
+
+![Project view in the phosphor theme](docs/images/project.png)
+
+## With AI coding agents
+
+Any agent can edit the markdown directly. PlanTable also gives them tools that keep the format intact.
+
+**Claude Code** (once, for all projects; run inside the PlanTable folder):
 
 ```bash
 claude mcp add plantable --scope user -- node "$PWD/bin/plantable.js" mcp
 ```
 
-Araçlar: `list_projects`, `next_step`, `get_plan`, `list_waiting`, `set_step_status`, `add_step`, `add_note`,
-`edit_step`, `move_step`, `add_phase`, `validate_plan`. Bir repo içinde proje adı vermeye gerek yok; o reponun planı kullanılır.
+Tools: `next_step`, `set_step_status`, `add_step`, `add_note`, `edit_step`, `move_step`, `add_phase`, `list_waiting`,
+`get_plan`, `list_projects`, `validate_plan`. Inside a repo there is no need to name the project.
+The server tells the agent how to work: mark a step `doing` when starting, `done` when finished, `waiting` with a
+question when it needs you. A step cannot go to `waiting` without the question.
 
-**CLI** (`npm link` ile `plantable` komutu her yerden çalışır; ya da `node bin/plantable.js`):
+**CLI** (`npm link` puts `plantable` on your PATH; or run `node bin/plantable.js`):
 
 ```bash
-plantable next                 # bu reponun sıradaki adımı
-plantable start 2.3            # adıma başla
-plantable done 2.3             # bitti, tarih eklenir
-plantable wait 2.4 "Hangi ödeme sağlayıcısı?"
-plantable list                 # bütün projeler
-plantable init --rules         # yeni proje: docs/ROADMAP.md ve CLAUDE.md kuralları
-plantable help
+plantable next                    # next step of this repo's plan
+plantable start 2.3               # mark in progress
+plantable done 2.3                # mark done, adds today's date
+plantable wait 2.4 "Which payment provider?"
+plantable add 2 "Offline mode"    # new step at the end of phase 2
+plantable list                    # all projects
+plantable init --rules            # new docs/ROADMAP.md and the AI rules in CLAUDE.md
 ```
 
-Her komut `--json` alır. Proje listesi uygulamayla ortaktır (`plantable register` eklenen planı uygulama da gösterir).
+Every command takes `--json`. `plantable help` lists them all. The CLI, the MCP server and the app share one project list.
 
-**Projeye kurallar** (`CLAUDE.md` / `AGENTS.md`): `plantable rules` yapıştırılacak metni yazar, `plantable init --rules` kendisi ekler.
+**Rules for your agent:** `plantable rules` prints a short block for `CLAUDE.md` / `AGENTS.md`;
+`plantable init --rules` adds it for you.
 
+![Steps waiting for you](docs/images/waiting.png)
+
+## Files
+
+```
+core/       plan parser, stats, line-level edits, validation, safe writes, project list (plain Node)
+cli/        CLI and MCP server
+src/        Electron app (main process, plain HTML/CSS/JS UI, no build step)
+design/     UI design as a DesignTable project
+examples/   sample plans
+docs/       requirements, roadmap (in PlanTable format), decisions, plan format
+test/       node:test tests: npm test
+```
+
+## Built with
+
+[Electron](https://www.electronjs.org). Nothing else at runtime. The UI design lives in [`design/`](design) as a
+[DesignTable](https://github.com/oguzdavarci/DesignTable) project.
+
+## License
+
+[MIT](LICENSE)

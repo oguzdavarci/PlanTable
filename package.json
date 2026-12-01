@@ -1,7 +1,7 @@
 {
   "name": "plantable",
   "productName": "PlanTable",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A simple desktop tool to track project roadmaps (phases and steps) kept as markdown in your repos, built to work with AI coding agents",
   "license": "MIT",
   "repository": {
@@ -14,9 +14,11 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "screenshot": "electron . --screenshot",
-    "icon": "electron build/icon-source/render.js"
+    "icon": "electron build/icon-source/render.js",
+    "package": "electron-packager . PlanTable --platform=darwin --arch=arm64 --out=dist --overwrite --icon=build/icon.icns --app-bundle-id=com.oguzdavarci.plantable --ignore=^/dist --ignore=^/build/icon-source --ignore=^/test --ignore=^/design --ignore=^/docs"
   },
   "devDependencies": {
+    "@electron/packager": "^18.4.4",
     "electron": "^39.0.0"
   },
   "bin": {

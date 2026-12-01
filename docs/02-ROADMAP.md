@@ -108,11 +108,16 @@ flowchart LR
 
 ## Faz 5 · v1.0 yayın
 
-- [ ] 5.1 README (İngilizce) + README.tr.md; ekran görüntüleri `examples/` projesinden
-- [ ] 5.2 Arayüzün İngilizcesi (D5'e bağlı)
-- [ ] 5.3 macOS paketi (arm64) ve ikon
-- [ ] 5.4 GitHub Actions: her PR'da test; sürüm etiketinde paket
-- [ ] 5.5 v1.0 sürümü (onayınla)
+- [x] 5.1 README (İngilizce) + README.tr.md; ekran görüntüleri `examples/` projesinden (01.12.2026)
+  - README.md (İngilizce) ve README.tr.md; görüntüler examples/'deki üç plandan, kişisel yol görünmeden
+- [x] 5.2 Arayüzün İngilizcesi (D5'e bağlı) (01.12.2026)
+  - Faz 2.6'da geldi: dil tablosu (TR, EN), ayarlardan ya da sistem dilinden
+- [x] 5.3 macOS paketi (arm64) ve ikon (01.12.2026)
+  - npm run package: dist/PlanTable-darwin-arm64/PlanTable.app (com.oguzdavarci.plantable, 1.0.0); örnek plan açılınca veri klasörüne kopyalanır
+- [x] 5.4 GitHub Actions: her PR'da test; sürüm etiketinde paket (01.12.2026)
+  - Tests: her push ve PR'da npm test (Electron indirilmeden). Release: v* etiketinde macos-14'te test, paket, zip ve GitHub sürümü
+- [?] 5.5 v1.0 sürümü (onayınla)
+  - Onay: v1.0.0 etiketi atılıp GitHub'da sürüm yayınlansın mı? (paket imzasız; sürüm notunda açma yolu yazıyor)
 
 **Bitti sayılır:** Biri README'yi okuyup 5 dakikada kurup kendi projesine bağlayabiliyor.
 

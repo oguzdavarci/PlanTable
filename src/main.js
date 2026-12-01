@@ -216,7 +216,16 @@ function setupIpc() {
   });
   ipcMain.handle('edit', (_e, id, op, args, expectedHash) => edit(id, op, args, expectedHash));
   ipcMain.handle('restore', (_e, id, text, expectedHash) => restore(id, text, expectedHash));
-  ipcMain.handle('open-example', () => ({ id: register(EXAMPLE) }));
+  // The example is copied to userData first: inside a packaged app it cannot be edited, and in a checkout
+  // editing it would change the repo's own example.
+  ipcMain.handle('open-example', () => {
+    const copy = path.join(dataDir(), 'example', 'ROADMAP.md');
+    if (!fs.existsSync(copy)) {
+      fs.mkdirSync(path.dirname(copy), { recursive: true });
+      fs.writeFileSync(copy, fs.readFileSync(EXAMPLE, 'utf8'));
+    }
+    return { id: register(copy) };
+  });
 
   ipcMain.handle('set-setting', (_e, key, value) => {
     settings[key] = value;
