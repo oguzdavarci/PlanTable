@@ -11,3 +11,4 @@ Durum: **Faz 1 (çekirdek) tamam; sırada Faz 2 (pano).** Testler: `npm test`. U
 - [Kararlar](docs/03-DECISIONS.md)
 - [Plan biçimi](docs/PLAN-FORMAT.md)
 - [Benzer araçlar](docs/04-SIMILAR-TOOLS.md)
+- [Arayüz tasarımı](design/) (DesignTable projesi)

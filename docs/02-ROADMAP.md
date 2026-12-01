@@ -24,10 +24,13 @@ flowchart LR
   - D1–D7: bütün öneriler kabul edildi
 - [x] 0.2 Benzer araçlara kısa bakış (Backlog.md, Task Master, GitHub Projects): `04-SIMILAR-TOOLS.md` (01.12.2026)
 - [x] 0.3 Biçim belgesi `docs/PLAN-FORMAT.md` ve örnek proje `examples/coffee-shop/` (01.12.2026)
-- [/] 0.4 Repo: `git init`, GitHub'da public depo, MIT `LICENSE`, `.gitignore`, `CLAUDE.md`
-  - Yerelde tamam (git init, LICENSE, .gitignore, CLAUDE.md); ilk commit ve GitHub'da public depo kaldı
+- [x] 0.4 Repo: `git init`, GitHub'da public depo, MIT `LICENSE`, `.gitignore`, `CLAUDE.md` (01.12.2026)
+  - https://github.com/oguzdavarci/PlanTable (public)
 - [x] 0.5 Electron iskeleti (DesignTable'daki yapı), boş pencere açılıyor (01.12.2026)
   - `npx electron . --screenshot out.png` ile ekran görüntüsü alınabiliyor
+- [?] 0.6 Arayüz tasarımı: `design/` klasöründe DesignTable projesi (ekranlar, akış, bileşenler), onayınla
+  - 7 ekran, ana akış ve bileşen sayfası `design/` klasöründe (DesignTable ile açılır); açık ve koyu tema
+  - Onay: ekranlar uygun mu? Onaylanınca durumları "maket" olur ve Faz 2 bu tasarıma göre yapılır
 
 **Bitti sayılır:** Kararlar cevaplı, biçim yazılı, boş uygulama açılıyor.
 

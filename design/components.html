@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>PlanTable · Bileşenler</title>
+<link rel="stylesheet" href="shared/styles.css">
+<script src="shared/components.js"></script>
+<style>
+body { background: var(--Bg); color: var(--Text); padding: 32px 40px 48px; width: 1200px; }
+h1 { font-size: 26px; font-weight: 750; margin: 0 0 4px; letter-spacing: -.3px; }
+h2 { font-size: 15px; font-weight: 650; margin: 0 0 4px; }
+p.not { font-size: 12px; color: var(--Muted); margin: 0 0 12px; max-width: 760px; }
+section { margin-top: 30px; }
+.sira { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.renk { display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 92px; }
+.renk div { height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--Line); }
+.ikon { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; font-size: 11px; color: var(--Muted); }
+.ikon pt-ikon { width: 20px; height: 20px; color: var(--Text); }
+</style>
+</head>
+<body>
+<h1>PlanTable · Bileşenler</h1>
+<p class="not">Uygulamanın arayüz parçaları. Renkler rol değişkeni; açık ve koyu temada aynı adlar. Yazı tipi sistem yazı tipi (macOS'ta SF Pro).</p>
+
+<section>
+  <h2>Adım durumları</h2>
+  <p class="not">Şekil ve renk birlikte anlam taşır: renk görmeden de ayırt edilir. Plan dosyasındaki işaretle birebir.</p>
+  <div class="sira" style="gap:28px">
+    <div class="row" style="gap:8px"><pt-durum d="todo" style="width:20px;height:20px"></pt-durum><div class="col"><b style="font-weight:600">Yapılacak</b><span class="mono faint">[ ]</span></div></div>
+    <div class="row" style="gap:8px"><pt-durum d="doing" style="width:20px;height:20px"></pt-durum><div class="col"><b style="font-weight:600">Sürüyor</b><span class="mono faint">[/]</span></div></div>
+    <div class="row" style="gap:8px"><pt-durum d="done" style="width:20px;height:20px"></pt-durum><div class="col"><b style="font-weight:600">Bitti</b><span class="mono faint">[x]</span></div></div>
+    <div class="row" style="gap:8px"><pt-durum d="waiting" style="width:20px;height:20px"></pt-durum><div class="col"><b style="font-weight:600">Seni bekliyor</b><span class="mono faint">[?]</span></div></div>
+    <div class="row" style="gap:8px"><pt-durum d="dropped" style="width:20px;height:20px"></pt-durum><div class="col"><b style="font-weight:600">Vazgeçildi</b><span class="mono faint">[-]</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Renk rolleri</h2>
+  <div class="sira">
+    <div class="renk"><div style="background:var(--Bg)"></div>--Bg</div>
+    <div class="renk"><div style="background:var(--Sidebar)"></div>--Sidebar</div>
+    <div class="renk"><div style="background:var(--Surface)"></div>--Surface</div>
+    <div class="renk"><div style="background:var(--Surface2)"></div>--Surface2</div>
+    <div class="renk"><div style="background:var(--Text)"></div>--Text</div>
+    <div class="renk"><div style="background:var(--Muted)"></div>--Muted</div>
+    <div class="renk"><div style="background:var(--Todo)"></div>--Todo</div>
+    <div class="renk"><div style="background:var(--Doing)"></div>--Doing / Accent</div>
+    <div class="renk"><div style="background:var(--Done)"></div>--Done</div>
+    <div class="renk"><div style="background:var(--Waiting)"></div>--Waiting</div>
+    <div class="renk"><div style="background:var(--Dropped)"></div>--Dropped</div>
+  </div>
+</section>
+
+<section>
+  <h2>Butonlar, etiketler, alanlar</h2>
+  <div class="sira">
+    <span class="btn primary"><pt-ikon ad="plus"></pt-ikon>Adım</span>
+    <span class="btn"><pt-ikon ad="plus"></pt-ikon>Proje ekle</span>
+    <span class="btn ghost"><pt-ikon ad="file"></pt-ikon>Dosyayı aç</span>
+    <span class="btn primary big"><pt-ikon ad="folder"></pt-ikon>Proje klasörü seç</span>
+    <span class="chip on">Aktif 3</span><span class="chip">Hepsi</span>
+    <span class="chip waiting"><span class="dot"></span>2 bekliyor</span>
+    <span class="chip doing"><span class="dot"></span>Aktif</span>
+    <span class="chip done">Bitti</span>
+    <span class="kbd">⌘K</span>
+    <div class="input" style="width:200px;gap:8px"><pt-ikon ad="search" style="width:15px;height:15px"></pt-ikon>Adım ara</div>
+    <div class="input focus" style="width:200px">Yazılıyor|</div>
+  </div>
+</section>
+
+<section>
+  <h2>İlerleme</h2>
+  <p class="not">Çubuk: bitenler yeşil, sürenler mavi. Faz şeridi: her faz bir parça (biten yeşil, şu anki mavi, gelecek gri).</p>
+  <div class="col" style="gap:14px;width:420px">
+    <div class="row" style="gap:10px"><div class="bar grow"><i style="width:42%"></i><i class="doing" style="width:6%"></i></div><span class="mono muted">42%</span></div>
+    <div class="phases"><i class="done"></i><i class="done"></i><i class="active"></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section>
+  <h2>Adım satırı</h2>
+  <div class="card col" style="width:760px;padding:6px">
+    <div class="step is-done"><pt-durum d="done"></pt-durum><span class="id mono">1.1</span><span class="txt">Menü ekranı</span><span class="meta">25.11.2026</span></div>
+    <div class="step sel"><pt-durum d="doing"></pt-durum><span class="id mono">1.2</span><span class="txt">Sepet (seçili)</span><span class="meta"><pt-ikon ad="note"></pt-ikon>2</span></div>
+    <div class="step hover"><pt-durum d="todo"></pt-durum><span class="id mono">1.3</span><span class="txt">Sipariş özeti (üzerinde)</span><span class="meta"></span></div>
+    <div class="step"><pt-durum d="waiting"></pt-durum><span class="id mono">1.4</span><span class="txt">Ödeme</span><span class="meta"><pt-ikon ad="note"></pt-ikon>1</span></div>
+    <div class="step is-dropped"><pt-durum d="dropped"></pt-durum><span class="id mono">1.5</span><span class="txt">Sadakat kartı</span><span class="meta">27.11.2026</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>İkonlar</h2>
+  <div class="sira" id="ikonlar"></div>
+  <script>
+    document.getElementById('ikonlar').innerHTML = Object.keys(ICONS).map(k => `<div class="ikon"><pt-ikon ad="${k}"></pt-ikon>${k}</div>`).join('');
+  </script>
+</section>
+</body>
+</html>

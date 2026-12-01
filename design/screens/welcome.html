@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İlk açılış</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<script src="../shared/components.js"></script>
+</head>
+<body>
+<div class="ekran" style="flex-direction:column">
+  <div class="row" style="height:52px;padding-left:84px;gap:8px;flex:none">
+    <span style="width:16px;height:16px;border-radius:4.5px;background:linear-gradient(135deg,var(--Doing),var(--Done))"></span>
+    <span style="font-weight:700">PlanTable</span>
+  </div>
+  <div class="ctr grow">
+    <div class="col" style="width:560px;align-items:center;text-align:center">
+      <div class="ctr" style="width:64px;height:64px;border-radius:16px;background:var(--Surface);box-shadow:0 0 0 1px var(--Line),0 6px 20px var(--Shadow);margin-bottom:22px">
+        <div class="col" style="gap:5px">
+          <div class="row" style="gap:5px"><pt-durum d="done" style="width:13px;height:13px"></pt-durum><span style="width:22px;height:3px;border-radius:2px;background:var(--Line)"></span></div>
+          <div class="row" style="gap:5px"><pt-durum d="doing" style="width:13px;height:13px"></pt-durum><span style="width:16px;height:3px;border-radius:2px;background:var(--Line)"></span></div>
+          <div class="row" style="gap:5px"><pt-durum d="waiting" style="width:13px;height:13px"></pt-durum><span style="width:20px;height:3px;border-radius:2px;background:var(--Line)"></span></div>
+        </div>
+      </div>
+      <div class="h1" style="font-size:26px">Yol haritaların tek yerde</div>
+      <div class="muted" style="font-size:14px;margin:8px 0 26px;line-height:1.55">
+        Plan, her projenin kendi reposunda duran bir markdown dosyasıdır.<br>
+        PlanTable onu okur, gösterir ve düzenler. Yapay zeka aynı dosyayı yazar, ekran anında güncellenir.
+      </div>
+      <div class="row" style="gap:10px">
+        <div class="btn primary big" data-hedef="new-plan"><pt-ikon ad="folder"></pt-ikon>Proje klasörü seç</div>
+        <div class="btn big" data-hedef="dashboard">Örnek projeyi aç</div>
+      </div>
+      <div class="faint" style="font-size:12px;margin-top:12px">ya da bir klasörü pencereye sürükle</div>
+
+      <div class="card" style="margin-top:40px;width:100%;text-align:left;padding:16px 18px">
+        <div class="row" style="gap:8px;margin-bottom:10px"><pt-ikon ad="file" style="width:15px;height:15px;color:var(--Muted)"></pt-ikon><span class="mono muted">docs/ROADMAP.md</span></div>
+        <div class="mono" style="line-height:1.75;color:var(--Muted)">
+          <span style="color:var(--Text)">## Faz 1 · Menü ve sipariş</span><br>
+          - [<span style="color:var(--Done)">x</span>] 1.1 Menü ekranı (25.11.2026)<br>
+          - [<span style="color:var(--Doing)">/</span>] 1.2 Sepet<br>
+          - [<span style="color:var(--Waiting)">?</span>] 1.3 Ödeme<br>
+          &nbsp;&nbsp;- Karar: kapıda ödeme olacak mı?
+        </div>
+        <div class="row" style="gap:6px;margin-top:12px;font-size:12px;color:var(--Accent)">Plan biçimi <pt-ikon ad="external" style="width:12px;height:12px"></pt-ikon></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

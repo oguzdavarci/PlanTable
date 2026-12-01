@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Senden bekleyenler</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<script src="../shared/components.js"></script>
+<style>
+.w { padding: 16px 18px; display: flex; gap: 12px; align-items: flex-start; }
+.q { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--Waiting) 9%, transparent); border-left: 3px solid var(--Waiting); }
+</style>
+</head>
+<body>
+<div class="ekran">
+  <pt-sidebar aktif="waiting"></pt-sidebar>
+  <div class="main">
+    <div class="toolbar">
+      <div class="h2 grow">Senden bekleyenler</div>
+      <span class="faint" style="font-size:12px">Eskiden yeniye</span>
+    </div>
+    <div class="content" style="max-width:900px">
+      <div class="h1" style="margin-bottom:4px">3 adım seni bekliyor</div>
+      <div class="muted" style="margin-bottom:22px">Yapay zeka bu adımlarda durdu. Cevabını yaz: adımın altına not olarak eklenir ve adım "Yapılacak"a döner. Sonraki oturumda yapay zeka okur.</div>
+
+      <div class="label" style="margin-bottom:8px">Coffee Shop · 2</div>
+      <div class="col" style="gap:10px;margin-bottom:24px">
+        <div class="card col" style="padding:0">
+          <div class="w">
+            <pt-durum d="waiting" style="margin-top:2px"></pt-durum>
+            <div class="grow">
+              <div class="row" style="gap:8px"><span class="mono faint">1.4</span><b style="font-weight:600" class="grow">Ödeme</b><span class="faint" style="font-size:12px">3 gündür bekliyor</span></div>
+              <div class="q">Karar: kapıda ödeme olacak mı, yoksa sadece kartla mı?</div>
+              <div class="input focus" style="margin-top:10px;height:36px"><span class="grow">Sadece kart; kapıda ödeme v2'de|</span></div>
+              <div class="row" style="gap:8px;margin-top:10px">
+                <div class="btn primary"><pt-ikon ad="check"></pt-ikon>Cevabı ekle</div>
+                <span class="faint" style="font-size:12px">adım <b style="font-weight:600">Yapılacak</b> olur</span>
+                <span class="grow"></span>
+                <div class="btn ghost" data-hedef="project">Projede aç</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card w">
+          <pt-durum d="waiting" style="margin-top:2px"></pt-durum>
+          <div class="grow">
+            <div class="row" style="gap:8px"><span class="mono faint">2.3</span><b style="font-weight:600" class="grow">Tablet modeli</b><span class="faint" style="font-size:12px">dün</span></div>
+            <div class="q">Dükkandaki tabletin modeli ve ekran boyutu lazım</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="label" style="margin-bottom:8px">PlanTable · 1</div>
+      <div class="card w" data-hedef="project">
+        <pt-durum d="waiting" style="margin-top:2px"></pt-durum>
+        <div class="grow">
+          <div class="row" style="gap:8px"><span class="mono faint">2.7</span><b style="font-weight:600" class="grow">Mevcut yol haritalarının yeni biçime dönüştürülmesi</b><span class="faint" style="font-size:12px">2 saat önce</span></div>
+          <div class="q">Onay: hangi projeler önce dönüştürülsün? Dönüştürme her dosyada tek commit olacak.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

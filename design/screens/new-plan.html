@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Plan bulunamadı</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<script src="../shared/components.js"></script>
+<style>
+.opt { padding: 12px 14px; border-radius: 10px; display: flex; gap: 12px; align-items: flex-start; box-shadow: inset 0 0 0 1px var(--Line); }
+.opt.on { box-shadow: inset 0 0 0 1.5px var(--Accent); background: color-mix(in srgb, var(--Accent) 6%, transparent); }
+.radio { width: 16px; height: 16px; border-radius: 8px; flex: none; margin-top: 1px; box-shadow: inset 0 0 0 1.5px var(--Todo); }
+.opt.on .radio { box-shadow: inset 0 0 0 5px var(--Accent); }
+</style>
+</head>
+<body>
+<div class="ekran">
+  <pt-sidebar aktif="add"></pt-sidebar>
+  <div class="main">
+    <div class="toolbar"><div class="h2 grow">Pano</div></div>
+    <div class="content"></div>
+  </div>
+  <div class="a" style="inset:0;background:var(--Scrim)" data-hedef="geri"></div>
+  <div class="a popover col" style="left:50%;top:120px;transform:translateX(-50%);width:520px;padding:22px 24px 20px;border-radius:14px">
+    <div class="h2" style="font-size:17px">Bu klasörde yol haritası bulunamadı</div>
+    <div class="mono faint" style="margin:6px 0 18px">~/Projects/weather-app</div>
+
+    <div class="col" style="gap:8px">
+      <div class="opt on">
+        <span class="radio"></span>
+        <div class="grow">
+          <div style="font-weight:600">Şablonla oluştur</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">Faz 0 · Hazırlık ile başlayan boş yol haritası ve kararlar dokümanı</div>
+          <div class="row" style="gap:8px;margin-top:10px">
+            <div class="input grow" style="color:var(--Text)">Weather App</div>
+            <div class="input mono" style="width:190px;color:var(--Text)">docs/ROADMAP.md</div>
+          </div>
+          <label class="row muted" style="gap:8px;margin-top:10px;font-size:12px">
+            <span class="ctr" style="width:15px;height:15px;border-radius:4px;background:var(--Accent);color:var(--OnAccent)"><pt-ikon ad="check" style="width:11px;height:11px"></pt-ikon></span>
+            CLAUDE.md / AGENTS.md'ye yapay zeka kurallarını ekle
+          </label>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="radio"></span>
+        <div class="grow">
+          <div style="font-weight:600">Var olan bir dosyayı seç</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">Plan başka bir yerde ya da başka bir adla duruyorsa</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="gap:8px;margin-top:20px">
+      <span class="faint grow" style="font-size:12px">Dosyalar repoda oluşturulur; commit sende.</span>
+      <div class="btn" data-hedef="geri">Vazgeç</div>
+      <div class="btn primary" data-hedef="dashboard">Oluştur ve ekle</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

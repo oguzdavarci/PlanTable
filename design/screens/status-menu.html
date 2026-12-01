@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Durum menüsü</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<script src="../shared/components.js"></script>
+</head>
+<body>
+<div class="ekran">
+  <pt-sidebar aktif="plantable"></pt-sidebar>
+  <div class="main">
+    <div class="toolbar">
+      <div class="row grow" style="gap:6px"><span class="muted" data-hedef="dashboard">Pano</span><pt-ikon ad="chevronRight" style="width:13px;height:13px;color:var(--Faint)"></pt-ikon><span class="h2">PlanTable</span></div>
+      <div class="btn ghost"><pt-ikon ad="file"></pt-ikon>Dosyayı aç</div>
+      <div class="btn ghost"><pt-ikon ad="folder"></pt-ikon>Klasörde göster</div>
+      <div class="btn primary"><pt-ikon ad="plus"></pt-ikon>Adım</div>
+    </div>
+    <div class="row" style="flex:1;min-height:0;align-items:stretch">
+    <div class="content grow" style="padding-top:22px;position:relative">
+      <div class="row" style="gap:10px"><div class="h1">PlanTable</div><span class="chip doing"><span class="dot"></span>Aktif</span></div>
+      <div class="mono faint" style="margin:4px 0 16px">~/code/plantable/docs/02-ROADMAP.md</div>
+      <div class="row" style="gap:16px;margin-bottom:8px">
+        <div class="bar grow" style="height:8px;border-radius:4px"><i style="width:27%"></i><i class="doing" style="width:2.4%"></i></div>
+        <span class="mono muted">11/41 · 27%</span>
+      </div>
+      <div class="row" style="gap:6px;margin-bottom:14px">
+        <span class="chip done"><pt-durum d="done" style="width:12px;height:12px"></pt-durum>11 bitti</span>
+        <span class="chip doing"><pt-durum d="doing" style="width:12px;height:12px"></pt-durum>1 sürüyor</span>
+        <span class="chip waiting"><pt-durum d="waiting" style="width:12px;height:12px"></pt-durum>1 bekliyor</span>
+        <span class="chip"><pt-durum d="todo" style="width:12px;height:12px"></pt-durum>28 yapılacak</span>
+        <span class="grow"></span>
+        <span class="faint row" style="gap:6px;font-size:12px"><pt-ikon ad="refresh" style="width:13px;height:13px"></pt-ikon>Dosya izleniyor · 2 dk önce değişti</span>
+      </div>
+      <div style="height:1px;background:var(--Line);margin:0 0 6px"></div>
+      <pt-plan sel="2.1"></pt-plan>
+      <div class="a popover col" style="left:60px;top:322px;width:250px;padding:5px">
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px"><pt-durum d="todo"></pt-durum><span class="grow">Yapılacak</span><span class="kbd">1</span></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px"><pt-durum d="doing"></pt-durum><span class="grow">Sürüyor</span><pt-ikon ad="check" style="width:14px;height:14px;color:var(--Accent)"></pt-ikon><span class="kbd">2</span></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px;background:var(--Hover)" data-hedef="project"><pt-durum d="done"></pt-durum><span class="grow">Bitti <span class="faint">· tarih eklenir</span></span><span class="kbd">3</span></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px"><pt-durum d="waiting"></pt-durum><span class="grow">Seni bekliyor…</span><span class="kbd">4</span></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px"><pt-durum d="dropped"></pt-durum><span class="grow">Vazgeçildi…</span><span class="kbd">5</span></div>
+        <div style="height:1px;background:var(--Line);margin:5px 4px"></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px"><pt-ikon ad="edit" style="width:16px;height:16px;color:var(--Muted)"></pt-ikon><span class="grow">Metni düzenle</span><span class="kbd">↵</span></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px"><pt-ikon ad="note" style="width:16px;height:16px;color:var(--Muted)"></pt-ikon><span class="grow">Not ekle</span></div>
+        <div class="row" style="height:30px;gap:9px;padding:0 9px;border-radius:6px;color:#D14343"><pt-ikon ad="trash" style="width:16px;height:16px"></pt-ikon><span class="grow">Sil</span></div>
+      </div>
+      <div class="a popover row" style="left:50%;transform:translateX(-50%);bottom:22px;height:44px;padding:0 8px 0 14px;gap:10px;background:var(--Text);color:var(--Bg);box-shadow:0 12px 32px var(--Shadow)">
+        <pt-ikon ad="refresh" style="width:16px;height:16px"></pt-ikon>
+        <span>Dosya bu arada değişti (muhtemelen yapay zeka yazdı). Son hâli yüklendi, değişikliğin uygulanmadı.</span>
+        <span class="btn" style="height:28px;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--Bg) 30%, transparent);color:var(--Bg)">Tekrar dene</span>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

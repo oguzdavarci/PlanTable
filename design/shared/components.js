@@ -1,0 +1,164 @@
+// PlanTable design: parts repeated across screens, as custom tags.
+//   <pt-ikon ad="search"></pt-ikon>           line icon; size and color come from the outer element
+//   <pt-durum d="done"></pt-durum>             step status icon: todo | doing | done | waiting | dropped
+//   <pt-sidebar aktif="dashboard"></pt-sidebar> left sidebar; aktif: dashboard | waiting | <project id>
+// Colors only via var(--...), so parts follow the theme.
+
+const ICONS = {
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  inbox: '<path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5"/><path d="M4 13.5l2.4-7.2A2 2 0 0 1 8.3 5h7.4a2 2 0 0 1 1.9 1.3l2.4 7.2"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  folder: '<path d="M4 7a2 2 0 0 1 2-2h3.5l2 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
+  file: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  chevronRight: '<path d="M9 6l6 6-6 6"/>',
+  chevronDown: '<path d="M6 9l6 6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  note: '<path d="M5 5h14v10l-4 4H5z"/><path d="M15 19v-4h4"/><path d="M8.5 9h7M8.5 12h4"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  sparkle: '<path d="M12 3.5l1.9 5.2 5.1 1.8-5.1 1.9L12 17.6l-1.9-5.2L5 10.5l5.1-1.8z"/><path d="M18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  trash: '<path d="M5 7h14"/><path d="M10 11v6M14 11v6"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/>',
+  terminal: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10l2.5 2-2.5 2M12.5 14.5h4"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  dots: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
+  sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>',
+};
+
+customElements.define('pt-ikon', class extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[this.getAttribute('ad')] || ''}</svg>`;
+  }
+});
+
+// Status icons: shape and color both carry meaning, so they read without color too.
+const STATUS = {
+  todo: c => `<circle cx="8" cy="8" r="6.2" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+  doing: c => `<circle cx="8" cy="8" r="6.2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M8 3.4a4.6 4.6 0 0 1 0 9.2z" fill="${c}"/>`,
+  done: c => `<circle cx="8" cy="8" r="7" fill="${c}"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="var(--Surface)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  waiting: c => `<circle cx="8" cy="8" r="7" fill="${c}"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.3" fill="none" stroke="var(--Surface)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".85" fill="var(--Surface)"/>`,
+  dropped: c => `<circle cx="8" cy="8" r="6.2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M5 8h6" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+};
+const STATUS_COLOR = { todo: 'var(--Todo)', doing: 'var(--Doing)', done: 'var(--Done)', waiting: 'var(--Waiting)', dropped: 'var(--Dropped)' };
+
+customElements.define('pt-durum', class extends HTMLElement {
+  connectedCallback() {
+    const d = this.getAttribute('d') || 'todo';
+    this.innerHTML = `<svg viewBox="0 0 16 16">${STATUS[d](STATUS_COLOR[d])}</svg>`;
+  }
+});
+
+// Progress ring for the sidebar project list.
+function ring(p, waiting) {
+  const r = 6, c = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 16 16" width="16" height="16" style="flex:none;transform:rotate(-90deg)">
+    <circle cx="8" cy="8" r="${r}" fill="none" stroke="var(--Line)" stroke-width="2.2"/>
+    <circle cx="8" cy="8" r="${r}" fill="none" stroke="${p >= 1 ? 'var(--Done)' : 'var(--Doing)'}" stroke-width="2.2" stroke-dasharray="${c * p} ${c}" stroke-linecap="round"/>
+  </svg>`;
+}
+
+const PROJECTS = [
+  { id: 'plantable', ad: 'PlanTable', p: 0.27, w: 1 },
+  { id: 'coffee-shop', ad: 'Coffee Shop', p: 0.42, w: 2 },
+  { id: 'designtable', ad: 'DesignTable', p: 0.81, w: 0 },
+  { id: 'recipe-box', ad: 'Recipe Box', p: 0.18, w: 0, paused: true },
+  { id: 'portfolio', ad: 'Portfolio Site', p: 1, w: 0 },
+];
+
+customElements.define('pt-sidebar', class extends HTMLElement {
+  connectedCallback() {
+    const on = this.getAttribute('aktif') || '';
+    const item = (id, icon, text, extra = '', target = id) => `
+      <div class="row" ${target ? `data-hedef="${target}"` : ''} style="height:30px;gap:9px;padding:0 10px;border-radius:7px;font-weight:550;${on === id ? 'background:var(--Hover);color:var(--Text)' : 'color:var(--Muted)'}">
+        <pt-ikon ad="${icon}" style="width:16px;height:16px"></pt-ikon><span class="grow">${text}</span>${extra}
+      </div>`;
+    this.style.cssText = 'width:232px;flex:none;height:100%;background:var(--Sidebar);border-right:1px solid var(--Line);display:flex;flex-direction:column;padding:0 10px 12px';
+    this.innerHTML = `
+      <div class="row" style="height:52px;padding-left:72px;gap:8px">
+        <span style="width:16px;height:16px;border-radius:4.5px;background:linear-gradient(135deg,var(--Doing),var(--Done))"></span>
+        <span style="font-weight:700;letter-spacing:-.1px">PlanTable</span>
+      </div>
+      <div class="col" style="gap:2px;margin-top:6px">
+        ${item('dashboard', 'grid', 'Pano', '<span class="faint">5</span>')}
+        ${item('waiting', 'inbox', 'Senden bekleyenler', '<span class="chip waiting" style="height:18px;padding:0 6px">3</span>')}
+      </div>
+      <div class="label" style="margin:22px 10px 6px">Projeler</div>
+      <div class="col" style="gap:2px">
+        ${PROJECTS.map(p => `
+          <div class="row" data-hedef="project" style="height:30px;gap:9px;padding:0 10px;border-radius:7px;${on === p.id ? 'background:var(--Hover)' : ''};${p.paused ? 'opacity:.6' : ''}">
+            ${ring(p.p)}<span class="grow ellipsis" style="font-weight:${on === p.id ? 650 : 500}">${p.ad}</span>
+            ${p.w ? `<span style="width:7px;height:7px;border-radius:4px;background:var(--Waiting)"></span>` : ''}
+          </div>`).join('')}
+      </div>
+      <div class="grow"></div>
+      <div class="col" style="gap:2px">
+        ${item('add', 'plus', 'Proje ekle', '', 'new-plan')}
+        ${item('settings', 'gear', 'Ayarlar', '<span class="kbd">⌘,</span>', '')}
+      </div>`;
+  }
+});
+
+// ---------------------------------------------------------------- project plan
+// <pt-plan sel="2.1" hover="2.4" width="..."></pt-plan>  PlanTable's own roadmap as sample data.
+const PLAN = [
+  { n: 0, t: 'Hazırlık', steps: 6, done: 6 },
+  { n: 1, t: 'Çekirdek (core/)', steps: 5, done: 5 },
+  {
+    n: 2, t: 'Pano (salt okunur)', open: true,
+    goal: 'Tek pencerede bütün projelerin nerede olduğunu görmek.',
+    doneWhen: 'Sabah uygulamayı açınca bütün projelerin durumu ve benden beklenenler görülüyor.',
+    list: [
+      ['2.1', 'doing', 'Proje listesi: dosya ya da klasör ekle/çıkar, uygulama ayarlarında saklanır', 2],
+      ['2.2', 'todo', 'Pano: proje kartları (ilerleme, şu anki faz, sıradaki adım, bekleyen sayısı, son değişiklik)'],
+      ['2.3', 'todo', 'Proje görünümü: fazlar, adımlar, durum ikonları; adım not paneli'],
+      ['2.4', 'todo', '"Senden bekleyenler" listesi (bütün projelerdeki [?] adımlar)'],
+      ['2.5', 'todo', 'Canlı yenileme: dosya değişince ekran güncellenir'],
+      ['2.6', 'todo', 'Açık/koyu tema; --screenshot bayrağı'],
+      ['2.7', 'waiting', 'Mevcut yol haritalarının yeni biçime dönüştürülmesi', 1],
+    ],
+  },
+  { n: 3, t: 'Uygulamadan düzenleme', steps: 6, done: 0 },
+  { n: 4, t: 'Yapay zeka bağlantısı', steps: 6, done: 0 },
+  { n: 5, t: 'v1.0 yayın', steps: 5, done: 0 },
+  { n: 6, t: 'Sonrası (isteğe bağlı)', steps: 6, done: 0, dropped: 0 },
+];
+
+customElements.define('pt-plan', class extends HTMLElement {
+  connectedCallback() {
+    const sel = this.getAttribute('sel'), hover = this.getAttribute('hover');
+    const phaseRow = p => {
+      const total = p.list ? p.list.length : p.steps;
+      const done = p.list ? p.list.filter(s => s[1] === 'done').length : p.done;
+      const state = done === total ? 'done' : (p.open || done) ? 'doing' : 'todo';
+      return `
+        <div class="row" style="height:40px;gap:10px;padding:0 12px;border-radius:8px${p.open ? '' : ';color:var(--Muted)'}">
+          <pt-ikon ad="${p.open ? 'chevronDown' : 'chevronRight'}" style="width:14px;height:14px;color:var(--Faint)"></pt-ikon>
+          <pt-durum d="${state}"></pt-durum>
+          <span class="faint" style="width:38px">Faz ${p.n}</span>
+          <span class="grow" style="font-weight:${p.open ? 650 : 550};color:var(--Text)${state === 'done' ? ';opacity:.6' : ''}">${p.t}</span>
+          <div class="bar" style="width:90px;height:4px"><i style="width:${(done / total) * 100}%"></i></div>
+          <span class="mono faint" style="width:34px;text-align:right">${done}/${total}</span>
+        </div>`;
+    };
+    const stepRow = ([id, d, text, notes]) => `
+      <div class="step is-${d}${id === sel ? ' sel' : ''}${id === hover ? ' hover' : ''}" data-hedef="${id === sel ? 'status-menu' : 'step-detail'}">
+        <pt-durum d="${d}"></pt-durum><span class="id mono">${id}</span><span class="txt">${text}</span>
+        <span class="meta">${notes ? `<pt-ikon ad="note"></pt-ikon>${notes}` : ''}</span>
+      </div>`;
+    this.innerHTML = PLAN.map(p => p.open ? `
+      <div class="col" style="margin:6px 0 10px">
+        ${phaseRow(p)}
+        <div class="col" style="margin-left:36px;gap:1px">
+          <div class="row muted" style="gap:8px;padding:2px 12px 8px;font-size:12px"><pt-ikon ad="target" style="width:14px;height:14px"></pt-ikon>${p.goal}</div>
+          ${p.list.map(stepRow).join('')}
+          <div class="step faint"><pt-ikon ad="plus" style="width:16px;height:16px"></pt-ikon><span class="id"></span><span class="txt">Adım ekle <span class="kbd" style="margin-left:6px">N</span></span></div>
+          <div class="row muted" style="gap:8px;padding:8px 12px 2px;font-size:12px"><pt-ikon ad="flag" style="width:14px;height:14px"></pt-ikon><span><b style="font-weight:600">Bitti sayılır:</b> ${p.doneWhen}</span></div>
+        </div>
+      </div>` : phaseRow(p)).join('');
+  }
+});

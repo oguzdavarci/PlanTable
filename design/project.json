@@ -1,0 +1,50 @@
+{
+  "ad": "PlanTable",
+  "aciklama": "Yol haritalarını tek yerden takip eden masaüstü aracının arayüz tasarımı",
+  "cihaz": { "ad": "Masaüstü pencere", "genislik": 1280, "yukseklik": 800 },
+  "degiskenler": [
+    {
+      "id": "tema",
+      "ad": "Tema",
+      "varsayilan": "acik",
+      "secenekler": [
+        {
+          "id": "acik",
+          "ad": "Açık",
+          "renk": "#F6F6F3",
+          "degerler": {
+            "--Bg": "#F6F6F3", "--Sidebar": "#EFEFEB", "--Surface": "#FFFFFF", "--Surface2": "#F3F3F0", "--Hover": "rgba(20, 20, 15, .045)",
+            "--Line": "rgba(20, 20, 15, .09)", "--Text": "#1C1C1A", "--Muted": "rgba(28, 28, 26, .58)", "--Faint": "rgba(28, 28, 26, .38)",
+            "--Shadow": "rgba(20, 20, 15, .07)", "--Scrim": "rgba(20, 20, 15, .28)",
+            "--Todo": "#A3A39C", "--Doing": "#2F6FDE", "--Done": "#23935A", "--Waiting": "#D4820F", "--Dropped": "#BDBDB6"
+          }
+        },
+        {
+          "id": "koyu",
+          "ad": "Koyu",
+          "renk": "#191918",
+          "degerler": {
+            "--Bg": "#191918", "--Sidebar": "#141413", "--Surface": "#222220", "--Surface2": "#2A2A28", "--Hover": "rgba(255, 255, 250, .05)",
+            "--Line": "rgba(255, 255, 250, .09)", "--Text": "#EDEDEA", "--Muted": "rgba(237, 237, 234, .6)", "--Faint": "rgba(237, 237, 234, .36)",
+            "--Shadow": "rgba(0, 0, 0, .35)", "--Scrim": "rgba(0, 0, 0, .5)",
+            "--Todo": "#77776F", "--Doing": "#6B9CF0", "--Done": "#4CBF83", "--Waiting": "#F0A640", "--Dropped": "#55554F"
+          }
+        }
+      ]
+    }
+  ],
+  "ekranlar": [
+    { "id": "welcome", "ad": "İlk açılış", "dosya": "screens/welcome.html", "durum": "taslak", "not": "Hiç proje yokken. Proje klasörü seç ya da örnek projeyi aç." },
+    { "id": "new-plan", "ad": "Plan bulunamadı", "dosya": "screens/new-plan.html", "durum": "taslak", "not": "Seçilen klasörde yol haritası yoksa: şablonla oluştur ya da dosya seç." },
+    { "id": "dashboard", "ad": "Pano", "dosya": "screens/dashboard.html", "durum": "taslak", "not": "Bütün projeler: ilerleme, faz şeridi, şu anki faz, sıradaki adım, bekleyenler." },
+    { "id": "waiting", "ad": "Senden bekleyenler", "dosya": "screens/waiting.html", "durum": "taslak", "not": "Bütün projelerdeki [?] adımlar. Cevap not olarak yazılır, yapay zeka okur." },
+    { "id": "project", "ad": "Proje", "dosya": "screens/project.html", "durum": "taslak", "not": "Fazlar; biten fazlar kapalı, şu anki faz açık. Adım ekleme satırı." },
+    { "id": "step-detail", "ad": "Adım detayı", "dosya": "screens/step-detail.html", "durum": "taslak", "not": "Sağ panel: durum, notlar, alt görevler, not ekleme, dosyadaki yeri." },
+    { "id": "status-menu", "ad": "Durum menüsü", "dosya": "screens/status-menu.html", "durum": "taslak", "not": "Durum ikonuna tıklayınca ya da sağ tıkta. Kısayollar 1–5. Çakışma bildirimi örneği." }
+  ],
+  "akislar": [
+    { "id": "main-flow", "ad": "Ana akış", "dosya": "flows/main-flow.json" }
+  ],
+  "prototip": { "baslangic": "welcome" },
+  "bilesenler": "components.html"
+}

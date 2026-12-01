@@ -1,0 +1,116 @@
+{
+  "ad": "Ana akış",
+  "aciklama": "İlk açılıştan adım işaretlemeye",
+  "olcek": 0.2,
+  "dugumler": [
+    {
+      "id": "welcome",
+      "ekran": "welcome",
+      "x": 40,
+      "y": 120
+    },
+    {
+      "id": "new-plan",
+      "ekran": "new-plan",
+      "x": 380,
+      "y": 120
+    },
+    {
+      "id": "dashboard",
+      "ekran": "dashboard",
+      "x": 720,
+      "y": 120
+    },
+    {
+      "id": "waiting",
+      "ekran": "waiting",
+      "x": 720,
+      "y": 420
+    },
+    {
+      "id": "project",
+      "ekran": "project",
+      "x": 1060,
+      "y": 120
+    },
+    {
+      "id": "step-detail",
+      "ekran": "step-detail",
+      "x": 1400,
+      "y": 120
+    },
+    {
+      "id": "status-menu",
+      "ekran": "status-menu",
+      "x": 1060,
+      "y": 420
+    },
+    {
+      "id": "ai",
+      "tur": "durum",
+      "baslik": "Yapay zeka dosyayı yazar",
+      "alt": "ekran kendiliğinden yenilenir",
+      "vurgu": true,
+      "x": 1400,
+      "y": 470,
+      "gen": 230,
+      "yuk": 64
+    }
+  ],
+  "oklar": [
+    {
+      "kaynak": "welcome",
+      "hedef": "new-plan",
+      "etiket": "Klasör seç"
+    },
+    {
+      "kaynak": "new-plan",
+      "hedef": "dashboard",
+      "etiket": "Oluştur ve ekle"
+    },
+    {
+      "kaynak": "welcome",
+      "hedef": "dashboard",
+      "etiket": "Örnek proje",
+      "cikis": "ust",
+      "giris": "ust",
+      "kulvar": 70
+    },
+    {
+      "kaynak": "dashboard",
+      "hedef": "project",
+      "etiket": "Kart"
+    },
+    {
+      "kaynak": "dashboard",
+      "hedef": "waiting",
+      "etiket": "Bekleyenler"
+    },
+    {
+      "kaynak": "project",
+      "hedef": "step-detail",
+      "etiket": "Adım"
+    },
+    {
+      "kaynak": "project",
+      "hedef": "status-menu",
+      "etiket": "Durum ikonu"
+    },
+    {
+      "kaynak": "ai",
+      "hedef": "status-menu",
+      "kesik": true,
+      "cikis": "sol",
+      "giris": "sag",
+      "etiket": "canlı yenileme"
+    }
+  ],
+  "notlar": [
+    {
+      "metin": "Cevap yazılan [?] adım not alır ve 'Yapılacak'a döner; yapay zeka sonraki oturumda okur.",
+      "x": 40,
+      "y": 440,
+      "gen": 520
+    }
+  ]
+}
