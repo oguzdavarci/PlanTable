@@ -25,6 +25,14 @@ Editing (the PlanTable app updates live)
   move <step> <phase>          move a step (with its notes) to another phase
   phase "<title>"              add a phase at the end [--goal "..."]
 
+Ideas (projects you may start one day; kept in ideas.md next to the project list)
+  ideas                        list ideas, numbered, newest first
+  idea add "<title>"           add an idea [--description "..."]
+  idea edit <n>                change an idea [--title "..."] [--description "..."]
+  idea remove <n>              delete an idea
+  idea start <n> [folder]      turn an idea into a project: creates docs/ROADMAP.md in the folder,
+                               registers it and removes the idea [--path ...] [--rules]
+
 Setup
   init [folder]                create docs/ROADMAP.md from the template and register it
                                [--name "..."] [--path docs/ROADMAP.md] [--rules: add AI rules to CLAUDE.md]
@@ -154,6 +162,34 @@ async function run(argv) {
     case 'register': {
       const r = svc.register(rest[0] || project);
       emit(r, r.added ? `Registered ${r.file}` : `Already registered: ${r.file}`);
+      return 0;
+    }
+    case 'ideas': {
+      const r = await svc.listIdeas();
+      emit(r, r.ideas.length ? r.ideas.map(i => `${String(i.number).padStart(3)}. ${i.title}${i.date ? `  (${i.date})` : ''}${i.description ? '\n' + i.description.split('\n').map(l => '     ' + l).join('\n') : ''}`).join('\n')
+        : 'No ideas yet. Add one with: plantable idea add "<title>"');
+      return 0;
+    }
+    case 'idea': {
+      const [sub, a, b] = rest;
+      const description = opts.description ?? opts.note;
+      if (sub === 'add') {
+        if (!a) throw new svc.UserError('Usage: plantable idea add "<title>" [--description "..."]');
+        const r = await svc.addIdea(a, description);
+        emit(r, `Added idea ${r.number}`);
+      } else if (sub === 'edit') {
+        if (!a || (opts.title === undefined && description === undefined)) throw new svc.UserError('Usage: plantable idea edit <n> [--title "..."] [--description "..."]');
+        const r = await svc.editIdea(a, { title: opts.title, description });
+        emit(r, `Edited idea ${r.number}`);
+      } else if (sub === 'remove') {
+        if (!a) throw new svc.UserError('Usage: plantable idea remove <n>');
+        const r = await svc.removeIdea(a);
+        emit(r, `Removed "${r.removed}"`);
+      } else if (sub === 'start') {
+        if (!a) throw new svc.UserError('Usage: plantable idea start <n> [folder]');
+        const r = await svc.startIdea(a, b, { relPath: opts.path, rules: !!opts.rules });
+        emit(r, `Started "${r.title}": ${r.file} (registered; the idea is removed)`);
+      } else throw new svc.UserError('Usage: plantable idea add|edit|remove|start ...');
       return 0;
     }
     case 'rules': { console.log(core.aiRules(rest[0])); return 0; }

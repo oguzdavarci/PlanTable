@@ -96,7 +96,13 @@ function watchRegistry() {
   if (registryWatcher) return;
   fs.mkdirSync(dataDir(), { recursive: true });
   let timer = null;
+  let ideasTimer = null;
   registryWatcher = fs.watch(dataDir(), (_t, name) => {
+    if (String(name) === 'ideas.md') {
+      clearTimeout(ideasTimer);
+      ideasTimer = setTimeout(() => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('ideas-changed'); }, 120);
+      return;
+    }
     if (String(name) !== 'projects.json') return;
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -176,6 +182,41 @@ async function restore(id, text, expectedHash) {
   return { project: await loadProject(file) };
 }
 
+// ---------------------------------------------------------------- ideas
+// ideas.md sits next to projects.json (core/ideas.js). Edits name the version on screen (hash), like plans.
+const IDEA_OPS = {
+  add: (t, a) => core.addIdea(t, a.title, a.description),
+  edit: (t, a) => core.editIdea(t, a.index, { title: a.title, description: a.description }),
+  remove: (t, a) => core.removeIdea(t, a.index),
+};
+
+async function ideaEdit(op, args, expectedHash) {
+  if (!IDEA_OPS[op]) return { error: 'bad-op' };
+  try {
+    const r = await core.updateIdeas(t => IDEA_OPS[op](t, args || {}), { dir: dataDir(), expectedHash: expectedHash || null });
+    return { ideas: await core.readIdeas(dataDir()), index: r.index };
+  } catch (err) {
+    if (err.code === 'conflict') return { conflict: true, ideas: await core.readIdeas(dataDir()) };
+    return { error: err.code || 'error', message: err.message };
+  }
+}
+
+// Turns an idea into a project: pick a folder, create the plan there, register it, remove the idea.
+async function startIdea(sender, index, expectedHash) {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(sender), {
+    title: 'PlanTable', properties: ['openDirectory', 'createDirectory'],
+  });
+  if (r.canceled || !r.filePaths.length) return null;
+  try {
+    const { file } = await core.startIdea(index, r.filePaths[0], { dir: dataDir(), expectedHash: expectedHash || null, addRules: true });
+    watchAll();
+    return { id: idOf(file), ideas: await core.readIdeas(dataDir()) };
+  } catch (err) {
+    if (err.code === 'conflict') return { conflict: true, ideas: await core.readIdeas(dataDir()) };
+    return { error: err.code || 'error', message: err.message };
+  }
+}
+
 // ---------------------------------------------------------------- IPC
 function setupIpc() {
   ipcMain.handle('state', () => ({
@@ -214,6 +255,9 @@ function setupIpc() {
     watchAll();
     return true;
   });
+  ipcMain.handle('ideas', () => core.readIdeas(dataDir()));
+  ipcMain.handle('idea-edit', (_e, op, args, expectedHash) => ideaEdit(op, args, expectedHash));
+  ipcMain.handle('idea-start', (e, index, expectedHash) => startIdea(e.sender, index, expectedHash));
   ipcMain.handle('edit', (_e, id, op, args, expectedHash) => edit(id, op, args, expectedHash));
   ipcMain.handle('restore', (_e, id, text, expectedHash) => restore(id, text, expectedHash));
   // The example is copied to userData first: inside a packaged app it cannot be edited, and in a checkout
@@ -284,8 +328,8 @@ async function screenshot(out, { width, height, query }) {
 }
 
 // Usage:
-//   electron . --screenshot <out.png> [--plan=<file>]... [--view=dashboard|waiting|project|welcome] [--project=<n>]
-//              [--step=2.1] [--theme=light|dark] [--lang=tr|en] [--width=1280] [--height=800]
+//   electron . --screenshot <out.png> [--plan=<file>]... [--view=dashboard|waiting|project|ideas|welcome] [--project=<n>]
+//              [--step=2.1] [--idea=<n>] [--theme=light|dark] [--lang=tr|en] [--width=1280] [--height=800]
 // --plan opens a plan for this run only (not saved). Use --user-data-dir=<tmp> to hide your own projects.
 function flags(argv) {
   const out = { plans: [] };
@@ -332,7 +376,7 @@ app.whenReady().then(async () => {
     try {
       if (f.theme) nativeTheme.themeSource = f.theme;
       const query = {};
-      for (const k of ['view', 'project', 'step', 'lang']) if (f[k]) query[k] = f[k];
+      for (const k of ['view', 'project', 'step', 'lang', 'idea']) if (f[k]) query[k] = f[k];
       await screenshot(argv[i + 1] || 'screenshot.png', { width: +f.width || 1280, height: +f.height || 800, query });
       app.exit(0);
     } catch (err) { console.error('ERROR:', err.message); app.exit(1); }

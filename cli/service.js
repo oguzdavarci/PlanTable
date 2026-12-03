@@ -193,6 +193,53 @@ function init(folder, { name, relPath, rules, register = true } = {}) {
   return { file, registered: register };
 }
 
+// ---------------------------------------------------------------- ideas
+// Ideas are numbered from 1 here (CLI and MCP); core uses 0-based indexes.
+
+const ideaView = i => ({ number: i.index + 1, title: i.title, date: i.date || undefined, description: i.description || undefined });
+const ideaIndex = n => {
+  const i = Number(n);
+  if (!Number.isInteger(i) || i < 1) throw new UserError(`"${n}" is not an idea number. See: plantable ideas`);
+  return i - 1;
+};
+
+async function ideaChange(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof core.IdeaError || err.code === 'exists' || err.code === 'outside') throw new UserError(err.message, err.code);
+    if (err.code === 'conflict') throw new UserError('The ideas file changed meanwhile; nothing was written. Try again.', 'conflict');
+    throw err;
+  }
+}
+
+async function listIdeas() {
+  const r = await core.readIdeas();
+  return { file: r.file, ideas: r.ideas.map(ideaView) };
+}
+
+async function addIdea(title, description) {
+  const r = await ideaChange(() => core.updateIdeas(t => core.addIdea(t, title, description)));
+  return { file: core.ideasFile(), number: r.index + 1 };
+}
+
+async function editIdea(number, { title, description } = {}) {
+  const index = ideaIndex(number);
+  await ideaChange(() => core.updateIdeas(t => core.editIdea(t, index, { title, description })));
+  return { file: core.ideasFile(), number: index + 1 };
+}
+
+async function removeIdea(number) {
+  const index = ideaIndex(number);
+  const r = await ideaChange(() => core.updateIdeas(t => core.removeIdea(t, index)));
+  return { file: core.ideasFile(), removed: r.removed.title };
+}
+
+async function startIdea(number, folder, { relPath, rules } = {}) {
+  const index = ideaIndex(number);
+  return ideaChange(() => core.startIdea(index, path.resolve(folder || process.cwd()), { relPath, addRules: !!rules }));
+}
+
 function register(ref) {
   const file = resolveProject(ref);
   return { file, added: core.addToRegistry(file) };
@@ -201,4 +248,5 @@ function register(ref) {
 module.exports = {
   UserError, resolveProject, summary, listProjects, listWaiting,
   setStatus, addStep, addNote, editStep, moveStep, addPhase, validate, init, register, normStatus,
+  listIdeas, addIdea, editIdea, removeIdea, startIdea,
 };

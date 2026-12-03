@@ -133,4 +133,5 @@ flowchart LR
 - [x] 6.7 Fikirler: tasarım (kenar çubuğunda Fikirler bölümü, liste, detay paneli) (03.12.2026)
   - Onay: design/ içinde ideas ve idea-detail ekranları; D8 (fikirler veri klasöründe ideas.md) uygun mu?
   - Onaylandı (03.12.2026)
-- [/] 6.8 Fikirler: kod (core/ideas.js, uygulama, CLI ve MCP komutları, test)
+- [x] 6.8 Fikirler: kod (core/ideas.js, uygulama, CLI ve MCP komutları, test) (03.12.2026)
+  - core/ideas.js, CLI (ideas, idea add/edit/remove/start), MCP (list_ideas, add_idea, edit_idea), uygulama; 38 test

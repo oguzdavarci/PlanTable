@@ -29,6 +29,8 @@ Asana ya da ClickUp değildir. Hesap, bulut, ekip yok. Tek kişi, birkaç repo v
 - **Düzenleme:** durumu menüden ya da 1–5 tuşlarıyla değiştir, satır içinde adım ekle (N), düzenle (Enter), not ekle,
   faz ekle, adımı başka faza taşı, onayla sil. ⌘Z geri alır.
 - **Canlı:** yapay zeka dosyayı yazınca pencere güncellenir. Sen düzenlerken dosya değiştiyse değişikliğin onun üzerine yazılmaz.
+- **Fikirler:** bir gün yapmak istediğin projeler; başlık ve açıklamayla, proje listesinin altında.
+  "Projeye başla" fikri seçtiğin klasörde yol haritasına çevirir. Proje listesinin yanındaki `ideas.md`'de durur.
 - **Yapay zeka için:** biçimi bozmadan plan okuyan ve düzenleyen bir MCP sunucusu ve bir CLI.
 - **Kağıt ve fosfor temaları**, Türkçe ve İngilizce.
 
@@ -99,7 +101,7 @@ claude mcp add plantable --scope user -- node "$PWD/bin/plantable.js" mcp
 ```
 
 Araçlar: `next_step`, `set_step_status`, `add_step`, `add_note`, `edit_step`, `move_step`, `add_phase`, `list_waiting`,
-`get_plan`, `list_projects`, `validate_plan`. Bir repo içinde proje adı vermeye gerek yok.
+`get_plan`, `list_projects`, `validate_plan`, `list_ideas`, `add_idea`, `edit_idea`. Bir repo içinde proje adı vermeye gerek yok.
 Sunucu ajana çalışma şeklini de söyler: başlarken `doing`, bitince `done`, sana ihtiyacı olduğunda soruyla `waiting`.
 Soru olmadan adım `waiting` yapılamaz.
 
@@ -113,6 +115,8 @@ plantable wait 2.4 "Hangi ödeme sağlayıcısı?"
 plantable add 2 "Çevrimdışı mod"  # Faz 2'nin sonuna yeni adım
 plantable list                    # bütün projeler
 plantable init --rules            # yeni docs/ROADMAP.md ve CLAUDE.md'ye yapay zeka kuralları
+plantable idea add "Tarif ölçekleyici" --description "..."   # sonrası için bir fikir
+plantable idea start 1 ~/code/tarif                          # 1 numaralı fikri projeye çevir
 ```
 
 Her komut `--json` alır, `plantable help` hepsini listeler. CLI, MCP sunucusu ve uygulama aynı proje listesini kullanır.

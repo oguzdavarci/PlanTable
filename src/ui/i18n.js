@@ -1,6 +1,18 @@
 // UI strings. Add a language by adding a table with the same keys.
 const STRINGS = {
   tr: {
+    ideas: 'Fikirler', idea: 'Fikir', newIdea: 'Yeni fikir', allIdeas: 'Bütün fikirler', noIdeasNav: 'Fikir ekle',
+    nIdeas: n => `${n} fikir`, noIdeas: 'Henüz fikir yok',
+    ideasHelp: 'Bir gün yapmak istediğin projeler. Başlamaya karar verince "Projeye başla" ile yol haritası oluşur.',
+    ideaTitlePh: 'Başlık', ideaDescPh: 'Açıklama (isteğe bağlı): ne olacak, neden, kimin için…', noDescription: 'Açıklama yok',
+    saveLower: 'kaydet', cancelLower: 'vazgeç', today: 'bugün', close: 'Kapat',
+    ideaAdded: d => `${d}'da eklendi`, autoSave: 'değişiklikler kendiliğinden kaydedilir',
+    startProject: 'Projeye başla', startHelp: 'Klasör seçersin; içinde bu fikrin adı ve açıklamasıyla bir yol haritası oluşur, proje listeye eklenir. Fikir listeden çıkar.',
+    chooseFolderDots: 'Klasör seç…', deleteIdea: 'Fikri sil', asksFirst: 'silmeden önce sorar',
+    deleteIdeaTitle: n => `"${n}" silinsin mi?`, deleteIdeaHelp: 'Fikir ve açıklaması listeden ve ideas.md dosyasından silinir.',
+    ideaSaved: 'Fikir kaydedildi', ideaAdded2: 'Fikir eklendi', ideaDeleted: n => `"${n}" silindi`, ideaStarted: 'Proje oluşturuldu, fikir listeden çıktı',
+    ideaConflict: 'Fikirler dosyası bu arada değişti. Son hali yüklendi; değişikliğin uygulanmadı.',
+    errorExistsFolder: 'Bu klasörde zaten docs/ROADMAP.md var. Projeyi "Proje ekle" ile ekleyebilirsin.',
     dashboard: 'Pano', waiting: 'Senden bekleyenler', projects: 'Projeler', addProject: 'Proje ekle', settings: 'Ayarlar',
     refresh: 'Yenile', toLight: 'Açık temaya geç', toDark: 'Koyu temaya geç',
     projectsTitle: 'Projeler', nProjects: n => `${n} proje`, doneToday: n => `bugün ${n} adım bitti`,
@@ -44,6 +56,18 @@ const STRINGS = {
 
   },
   en: {
+    ideas: 'Ideas', idea: 'Idea', newIdea: 'New idea', allIdeas: 'All ideas', noIdeasNav: 'Add an idea',
+    nIdeas: n => `${n} idea${n === 1 ? '' : 's'}`, noIdeas: 'No ideas yet',
+    ideasHelp: 'Projects you may start one day. When you decide to start one, "Start project" turns it into a roadmap.',
+    ideaTitlePh: 'Title', ideaDescPh: 'Description (optional): what, why, for whom…', noDescription: 'No description',
+    saveLower: 'save', cancelLower: 'cancel', today: 'today', close: 'Close',
+    ideaAdded: d => `Added ${d}`, autoSave: 'changes are saved automatically',
+    startProject: 'Start project', startHelp: 'Pick a folder: a roadmap is created there with this idea\'s title and description, and the project is added to the list. The idea leaves this list.',
+    chooseFolderDots: 'Choose folder…', deleteIdea: 'Delete idea', asksFirst: 'asks before deleting',
+    deleteIdeaTitle: n => `Delete "${n}"?`, deleteIdeaHelp: 'The idea and its description are removed from the list and from ideas.md.',
+    ideaSaved: 'Idea saved', ideaAdded2: 'Idea added', ideaDeleted: n => `"${n}" deleted`, ideaStarted: 'Project created; the idea left the list',
+    ideaConflict: 'The ideas file changed meanwhile. Loaded the latest version; your change was not applied.',
+    errorExistsFolder: 'This folder already has docs/ROADMAP.md. Add it with "Add project" instead.',
     dashboard: 'Dashboard', waiting: 'Waiting for you', projects: 'Projects', addProject: 'Add project', settings: 'Settings',
     refresh: 'Refresh', toLight: 'Switch to light theme', toDark: 'Switch to dark theme',
     projectsTitle: 'Projects', nProjects: n => `${n} project${n === 1 ? '' : 's'}`, doneToday: n => `${n} step${n === 1 ? '' : 's'} done today`,

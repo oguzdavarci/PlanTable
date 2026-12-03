@@ -1,9 +1,9 @@
-// PlanTable UI: dashboard, waiting list, project view, step details and editing.
+// PlanTable UI: dashboard, waiting list, project view, step details, ideas and editing.
 // Everything comes from window.pt (preload). Plan text is untrusted: always pass it through esc()/md().
 
 const S = {
   projects: [],
-  view: 'dashboard',     // welcome | dashboard | waiting | project
+  view: 'dashboard',     // welcome | dashboard | waiting | project | ideas
   projectId: null,
   stepId: null,
   filter: 'active',      // active | paused | done | all
@@ -18,6 +18,9 @@ const S = {
   toast: null,           // { text, undo?, retry?, error?, conflict? }
   undo: [],              // [{ projectId, before, hash, label }] newest last
   pendingRender: false,  // a live reload arrived while the user was typing
+  ideas: { ideas: [], hash: null }, // ideas.md: { ideas: [{ index, title, date, description }], hash }
+  idea: null,            // selected idea index in the ideas view
+  ideaForm: false,       // the "new idea" form is open
 };
 const STATUS_KEYS = ['todo', 'doing', 'done', 'waiting', 'dropped'];
 const statusLabel = st => t('s' + st[0].toUpperCase() + st.slice(1));
@@ -77,7 +80,8 @@ function sidebar() {
       ${nav('waiting', 'inbox', t('waiting'), w ? `<span class="chip waiting" style="height:18px;padding:0 5px">${w}</span>` : '')}
     </div>
     <div class="label" style="margin:22px 20px 6px">${t('projects')}</div>
-    <div class="col" style="gap:2px;padding:0 10px;overflow-y:auto;min-height:0">${projects}</div>
+    <div class="col" style="gap:2px;padding:0 10px;overflow-y:auto;min-height:0;flex-shrink:1">${projects}</div>
+    ${ideasNav()}
     <div class="grow"></div>
     <div class="col" style="gap:2px;padding:0 10px;position:relative">
       <div class="row nav-item" data-act="add" style="height:30px;gap:9px;padding:0 10px;border-radius:2px;font-weight:700">${ico('plus', 16)}<span class="grow">${t('addProject')}</span></div>
@@ -85,6 +89,22 @@ function sidebar() {
       ${S.settingsOpen ? settingsPopover() : ''}
     </div>
   </aside>`;
+}
+
+// Sidebar: the three newest ideas and a link to all of them.
+function ideasNav() {
+  const list = S.ideas.ideas;
+  const onIdea = i => S.view === 'ideas' && S.idea === i;
+  const allOn = S.view === 'ideas' && S.idea === null;
+  return `<div class="row" style="margin:22px 20px 6px;gap:6px;flex:none">
+      <span class="label grow">${t('ideas')}</span>
+      <span class="faint" data-act="new-idea" title="${t('newIdea')}" style="display:inline-flex;cursor:pointer">${ico('plus', 14)}</span></div>
+    <div class="col" style="gap:2px;padding:0 10px;flex:none">
+      ${list.slice(0, 3).map(i => `<div class="row nav-item" data-act="idea:${i.index}" style="height:30px;gap:9px;padding:0 10px;border-radius:2px;${onIdea(i.index) ? 'background:var(--Ink);color:var(--Bg)' : 'color:var(--Text)'}">
+        ${ico('bulb', 15, onIdea(i.index) ? '' : 'color:var(--Waiting)')}<span class="grow ellipsis" style="font-weight:${onIdea(i.index) ? 700 : 400}">${esc(i.title)}</span></div>`).join('')}
+      <div class="row nav-item" data-act="ideas" style="height:28px;gap:9px;padding:0 10px;border-radius:2px;${allOn ? 'background:var(--Ink);color:var(--Bg);font-weight:700' : 'color:var(--Muted)'}">
+        <span style="width:15px"></span><span class="grow">${list.length ? t('allIdeas') : t('noIdeasNav')}</span>${list.length ? `<span class="mono" style="opacity:.6">${list.length}</span>` : ''}</div>
+    </div>`;
 }
 
 function settingsPopover() {
@@ -340,6 +360,120 @@ function projectView() {
     </div></div>`;
 }
 
+// ---------------------------------------------------------------- ideas
+
+function ideaForm() {
+  return `<div class="card col" style="padding:14px 16px;gap:10px;margin-bottom:22px;border-color:var(--Accent)">
+    <div class="label">${t('newIdea')}</div>
+    <input class="input" id="idea-title" placeholder="${esc(t('ideaTitlePh'))}" style="height:34px;font-weight:700;color:var(--Text)">
+    <textarea class="input" id="idea-desc" rows="3" placeholder="${esc(t('ideaDescPh'))}" style="height:auto;padding:8px 10px;resize:vertical;font:inherit;color:var(--Text)"></textarea>
+    <div class="row" style="gap:8px">
+      <button class="btn primary" data-act="idea-save">${ico('check')}${t('save')}</button>
+      <button class="btn ghost" data-act="idea-cancel">${t('cancel')}</button>
+      <span class="grow"></span>
+      <span class="faint row" style="gap:4px;font-size:12px"><span class="kbd">⌘</span><span class="kbd">↵</span> ${t('saveLower')} · <span class="kbd">esc</span> ${t('cancelLower')}</span>
+    </div></div>`;
+}
+
+const ideaAgo = d => {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || '') || /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+  if (!m) return '';
+  const date = d.includes('-') ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(+m[3], m[2] - 1, +m[1]);
+  return Date.now() - date < 86400000 ? t('today') : ago(+date);
+};
+
+function ideaCard(i) {
+  return `<div class="card idea" data-act="idea:${i.index}">
+    <div class="t">${ico('bulb', 16, 'color:var(--Waiting)')}<span class="grow ellipsis">${esc(i.title)}</span></div>
+    <div class="d${i.description ? '' : ' faint'}">${i.description ? esc(i.description) : t('noDescription')}</div>
+    <div class="f">${i.date ? `${ico('clock', 13)}${ideaAgo(i.date)}` : ''}</div></div>`;
+}
+
+function ideaPanel(i) {
+  return `<div class="col" style="width:400px;flex:none;border-left:1.5px solid var(--Ink);background:var(--Surface);padding:18px 22px;gap:14px;overflow-y:auto">
+    <div class="row" style="gap:8px"><span class="label grow">${t('idea')}</span>
+      <button class="btn icon ghost" data-act="ideas" title="${t('close')}">${ico('close')}</button></div>
+    <input class="input" id="idea-edit-title" data-idea="${i.index}" value="${esc(i.title)}" style="height:38px;font-weight:700;font-size:15px;color:var(--Text)">
+    <textarea class="input" id="idea-edit-desc" data-idea="${i.index}" rows="8" placeholder="${esc(t('ideaDescPh'))}" style="height:auto;padding:10px;resize:vertical;font:inherit;line-height:1.55;color:var(--Text)">${esc(i.description)}</textarea>
+    <div class="faint row" style="gap:6px;font-size:12px">${ico('clock', 13)}<span>${i.date ? t('ideaAdded', i.date) + ' · ' : ''}${t('autoSave')}</span></div>
+    <div style="height:1px;background:var(--Line);margin:4px 0"></div>
+    <div class="card col" style="padding:14px;gap:8px;box-shadow:var(--HardSm)">
+      <div class="row" style="gap:8px">${ico('rocket', 16, 'color:var(--Doing)')}<b>${t('startProject')}</b></div>
+      <div class="muted" style="font-size:12.5px">${t('startHelp')}</div>
+      <div class="row" style="margin-top:2px"><button class="btn primary" data-act="idea-start:${i.index}">${ico('folder')}${t('chooseFolderDots')}</button></div>
+    </div>
+    <div class="grow"></div>
+    <div class="row" style="gap:8px">
+      <button class="btn ghost" data-act="idea-delete:${i.index}" style="color:var(--Danger)">${ico('trash')}${t('deleteIdea')}</button>
+      <span class="grow"></span><span class="faint" style="font-size:12px">${t('asksFirst')}</span></div>
+  </div>`;
+}
+
+function ideasView() {
+  const list = S.ideas.ideas;
+  const sel = S.idea !== null ? list.find(i => i.index === S.idea) : null;
+  if (S.idea !== null && !sel) S.idea = null;
+  const toolbar = `<div class="toolbar drag">
+    ${sel ? `<div class="row grow" style="gap:6px"><span class="muted" data-act="ideas">${t('ideas')}</span>${ico('chevronRight', 13, 'color:var(--Faint)')}<span class="h2 ellipsis">${esc(sel.title)}</span></div>`
+      : `<div class="h2 grow">${t('ideas')}</div>`}
+    <button class="btn primary" data-act="new-idea">${ico('plus')}${t('newIdea')}</button>${tools()}</div>`;
+  const head = `<div class="h1" style="margin-bottom:4px">${list.length ? t('nIdeas', list.length) : t('noIdeas')}</div>`;
+  if (sel) {
+    return `<div class="main">${toolbar}
+      <div class="row" style="flex:1;min-height:0;align-items:stretch">
+        <div class="content scroll grow" style="padding-top:22px">${head}
+          <div style="height:1px;background:var(--Line);margin:14px 0 6px"></div>
+          <div class="col" style="gap:2px">${list.map(i => `<div class="row step idea-row${i.index === sel.index ? ' sel' : ''}" data-act="idea:${i.index}" style="height:46px">
+            ${ico('bulb', 16, i.index === sel.index ? '' : 'color:var(--Waiting)')}<span class="txt"${i.index === sel.index ? ' style="font-weight:700"' : ''}>${esc(i.title)}</span><span class="meta">${ideaAgo(i.date)}</span></div>`).join('')}</div>
+        </div>
+        ${ideaPanel(sel)}
+      </div></div>`;
+  }
+  return `<div class="main">${toolbar}
+    <div class="content scroll" style="max-width:1000px">${head}
+      <div class="muted" style="margin-bottom:18px">${t('ideasHelp')}</div>
+      ${S.ideaForm || !list.length ? ideaForm() : ''}
+      <div class="ideas-grid">${list.map(ideaCard).join('')}</div>
+      <div style="height:24px"></div>
+    </div></div>`;
+}
+
+async function loadIdeas() {
+  try { S.ideas = await pt.ideas(); } catch { S.ideas = { ideas: [], hash: null }; }
+}
+
+// Sends one change to ideas.md. If the file changed meanwhile (CLI, AI agent), nothing is written.
+async function ideaEdit(op, args, label) {
+  const res = await pt.ideaEdit(op, args, S.ideas.hash);
+  if (res.ideas) S.ideas = res.ideas;
+  if (res.conflict) showToast({ text: t('ideaConflict'), conflict: true }, 8000);
+  else if (res.error) showToast({ text: `${t('editError')}: ${res.message || res.error}`, error: true });
+  else if (label) showToast({ text: label });
+  return res;
+}
+
+// Saves the detail panel's title and description if they changed.
+async function saveIdeaPanel() {
+  const ti = document.getElementById('idea-edit-title'), de = document.getElementById('idea-edit-desc');
+  if (!ti || !de) return;
+  const idea = S.ideas.ideas.find(i => i.index === +ti.dataset.idea);
+  if (!idea) return;
+  const title = ti.value.trim(), description = de.value.replace(/\s+$/, '');
+  if (!title) { ti.value = idea.title; return; }
+  if (title === idea.title && description === idea.description) return;
+  await ideaEdit('edit', { index: idea.index, title, description }, t('ideaSaved'));
+  renderSoon();
+}
+
+async function saveNewIdea() {
+  const ti = document.getElementById('idea-title'), de = document.getElementById('idea-desc');
+  const title = ti ? ti.value.trim() : '';
+  if (!title) { if (ti) ti.focus(); return; }
+  const res = await ideaEdit('add', { title, description: de ? de.value : '' }, t('ideaAdded2'));
+  if (!res.error && !res.conflict) S.ideaForm = false;
+  render();
+}
+
 // ---------------------------------------------------------------- welcome and modals
 
 function welcome() {
@@ -418,6 +552,17 @@ function modal() {
         <button class="btn" data-act="close-modal" id="modal-default">${t('cancel')}</button>
         <button class="btn primary" data-act="remove-ok" style="background:var(--Danger);color:#fff">${ico('trash')}${t('remove')}</button></div></div>`;
   }
+  if (m.kind === 'confirm-idea') {
+    return `<div class="modal-bg" data-act="close-modal"></div><div class="popover col modal" style="padding:0 24px 20px">
+      <div class="row" style="height:28px;gap:8px;margin:0 -24px 16px;padding:0 10px;border-bottom:1.5px solid var(--Ink)">
+        <span data-act="close-modal" style="width:12px;height:12px;border:1.5px solid var(--Ink);cursor:pointer"></span><div class="stripes grow"></div>
+        <span class="mono" style="font-weight:700">${t('deleteIdea')}</span><div class="stripes grow"></div></div>
+      <div class="h2" style="font-size:16px;margin-bottom:8px">${esc(t('deleteIdeaTitle', m.title))}</div>
+      <div class="muted">${t('deleteIdeaHelp')}</div>
+      <div class="row" style="gap:8px;margin-top:18px"><span class="grow"></span>
+        <button class="btn" data-act="close-modal" id="modal-default">${t('cancel')}</button>
+        <button class="btn primary" data-act="idea-delete-ok" style="background:var(--Danger);color:#fff">${ico('trash')}${t('del')}</button></div></div>`;
+  }
   if (m.kind === 'prompt' || m.kind === 'confirm-delete') {
     const inner = m.kind === 'prompt'
       ? `<div class="h2" style="font-size:16px;margin-bottom:4px">${esc(m.title)}</div>
@@ -475,22 +620,22 @@ function render() {
   document.documentElement.dataset.theme = theme();
   const scroll = document.querySelector('.content.scroll');
   const top = scroll ? scroll.scrollTop : 0;
-  const sameView = render.last === `${S.view}:${S.projectId}`;
+  const sameView = render.last === `${S.view}:${S.projectId}:${S.idea}`;
   let html;
   if (S.view === 'welcome') html = welcome();
-  else html = `<div class="app">${sidebar()}${S.view === 'waiting' ? waitingView() : S.view === 'project' ? projectView() : dashboard()}</div>`;
+  else html = `<div class="app">${sidebar()}${S.view === 'waiting' ? waitingView() : S.view === 'project' ? projectView() : S.view === 'ideas' ? ideasView() : dashboard()}</div>`;
   $root().innerHTML = html + stepMenu() + modal() + toast() + `<div class="drop-hint">${t('addProject')}</div>`;
   S.pendingRender = false;
-  const focus = document.getElementById('prompt-input') || document.getElementById('edit-input');
+  const focus = document.getElementById('prompt-input') || document.getElementById('edit-input') || (S.ideaForm && document.getElementById('idea-title'));
   if (focus) { focus.focus(); const v = focus.value; focus.value = ''; focus.value = v; }
-  render.last = `${S.view}:${S.projectId}`;
+  render.last = `${S.view}:${S.projectId}:${S.idea}`;
   const next = document.querySelector('.content.scroll');
   if (next && sameView) next.scrollTop = top;
 }
 
 async function loadAll() {
-  S.projects = await pt.projects();
-  if (!S.projects.length && S.view !== 'welcome') S.view = 'welcome';
+  [S.projects] = await Promise.all([pt.projects(), loadIdeas()]);
+  if (!S.projects.length && S.view !== 'welcome' && S.view !== 'ideas') S.view = 'welcome';
   if (S.projects.length && S.view === 'welcome') S.view = 'dashboard';
 }
 
@@ -661,6 +806,35 @@ async function onAction(act, el) {
       if (target) { S.modal = { kind: 'confirm-remove', id: target.id, name: target.project, file: target.file }; render(); }
       break;
     }
+    case 'ideas': await saveIdeaPanel(); S.view = 'ideas'; S.idea = null; S.settingsOpen = false; render(); break;
+    case 'idea': await saveIdeaPanel(); S.view = 'ideas'; S.idea = +arg; S.ideaForm = false; S.settingsOpen = false; render(); break;
+    case 'new-idea': await saveIdeaPanel(); S.view = 'ideas'; S.idea = null; S.ideaForm = true; S.settingsOpen = false; render(); break;
+    case 'idea-save': await saveNewIdea(); break;
+    case 'idea-cancel': S.ideaForm = false; render(); break;
+    case 'idea-delete': {
+      const i = S.ideas.ideas.find(x => x.index === +arg);
+      if (i) { S.modal = { kind: 'confirm-idea', index: i.index, title: i.title }; render(); }
+      break;
+    }
+    case 'idea-delete-ok': {
+      const m = S.modal;
+      S.modal = null;
+      const res = await ideaEdit('remove', { index: m.index }, t('ideaDeleted', m.title));
+      if (!res.error && !res.conflict) S.idea = null;
+      render(); break;
+    }
+    case 'idea-start': {
+      await saveIdeaPanel();
+      const res = await pt.startIdea(+arg, S.ideas.hash);
+      if (!res) break;
+      if (res.ideas) S.ideas = res.ideas;
+      if (res.conflict) { showToast({ text: t('ideaConflict'), conflict: true }, 8000); render(); break; }
+      if (res.error) { showToast({ text: res.error === 'exists' ? t('errorExistsFolder') : `${t('editError')}: ${res.message || res.error}`, error: true }, 9000); render(); break; }
+      S.idea = null;
+      await loadAll();
+      showToast({ text: t('ideaStarted') });
+      go('project:' + res.id); break;
+    }
     case 'remove-ok': {
       const id = S.modal.id;
       S.modal = null;
@@ -813,6 +987,7 @@ document.addEventListener('contextmenu', e => {
 document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender && !typing()) render(); }, 0));
 
 document.addEventListener('change', async e => {
+  if (e.target.id === 'idea-edit-title' || e.target.id === 'idea-edit-desc') { await saveIdeaPanel(); return; }
   const k = e.target.dataset && e.target.dataset.setting;
   if (!k) return;
   S.settings = await pt.setSetting(k, e.target.value);
@@ -828,12 +1003,23 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Escape') { e.preventDefault(); if (el.dataset.commit === 'prompt') S.modal = null; else S.editing = null; render(); }
     return;
   }
+  if (el.id === 'idea-title' || el.id === 'idea-desc') {
+    if (e.key === 'Escape') { e.preventDefault(); S.ideaForm = false; render(); }
+    else if (e.key === 'Enter' && !e.isComposing && (el.id === 'idea-title' || e.metaKey || e.ctrlKey)) { e.preventDefault(); saveNewIdea(); }
+    return;
+  }
+  if (el.id === 'idea-edit-title' || el.id === 'idea-edit-desc') {
+    if (e.key === 'Enter' && !e.isComposing && (el.id === 'idea-edit-title' || e.metaKey || e.ctrlKey)) { e.preventDefault(); el.blur(); }
+    else if (e.key === 'Escape') { e.preventDefault(); el.blur(); }
+    return;
+  }
   if (el.id === 'note-input') {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onAction('add-note:' + S.stepId); }
     return;
   }
   if (typing()) return;
   if (e.key === 'Escape') {
+    if (S.view === 'ideas' && !S.menu && !S.modal && !S.settingsOpen && (S.idea !== null || S.ideaForm)) { S.idea = null; S.ideaForm = false; render(); return; }
     if (S.menu) S.menu = null; else if (S.modal) S.modal = null; else if (S.settingsOpen) S.settingsOpen = false;
     else if (S.editing) S.editing = null; else if (S.stepId) S.stepId = null; else return;
     render();
@@ -882,6 +1068,7 @@ pt.onPlansChanged(async ids => {
   renderSoon();
   console.debug('reloaded', ids.join(','), S.projects.map(p => p.ok && p.summary.next && p.summary.next.id).join(','));
 });
+pt.onIdeasChanged(async () => { await loadIdeas(); renderSoon(); });
 pt.onTheme(tm => { S.systemTheme = tm; render(); });
 pt.onRefresh(() => onAction('refresh'));
 // A plan was registered or removed from outside (CLI, MCP server).
@@ -907,6 +1094,7 @@ async function init() {
   const view = q.get('view');
   if (view === 'welcome') S.view = 'welcome';
   if (view === 'waiting' && S.projects.length) S.view = 'waiting';
+  if (view === 'ideas') { S.view = 'ideas'; if (q.get('idea')) S.idea = +q.get('idea') - 1; }
   if (view === 'project' && S.projects.length) {
     const want = q.get('project');
     const p = S.projects.find(x => x.id === want) || S.projects[+(want || 0)] || S.projects[0];

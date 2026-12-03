@@ -15,6 +15,7 @@ Work with it like this:
 - If you need the user's decision, test or approval, set the step to "waiting" with the question as the note, and tell the user.
 - New work: add_step to the right phase; it gets the next number. Never renumber or delete steps; use "dropped" with a reason note.
 - Keep notes short: results, measurements, links to docs.
+- Ideas are projects the user may start one day (list_ideas). When the user mentions such a project, offer to add_idea.
 Format: ${core.FORMAT_URL}`;
 
 const PROJECT = { type: 'string', description: 'Project name (as in list_projects), repo folder or plan file path. Leave out inside a repo that has a plan.' };
@@ -85,6 +86,25 @@ const TOOLS = [
     description: 'Add a new phase after the last one (returned as number).',
     inputSchema: { type: 'object', properties: { title: { type: 'string' }, goal: { type: 'string' }, project: PROJECT }, required: ['title'] },
     run: a => svc.addPhase(a.project, a.title, a.goal),
+  },
+  {
+    name: 'list_ideas',
+    description: 'Ideas: projects the user may start one day, numbered, newest first, each with title, date added and description.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+    run: () => svc.listIdeas(),
+  },
+  {
+    name: 'add_idea',
+    description: 'Add an idea (a project the user may start one day) at the top of the list. Returns its number.',
+    inputSchema: { type: 'object', properties: { title: { type: 'string' }, description: { type: 'string', description: 'What it is, why, for whom. Markdown.' } }, required: ['title'] },
+    run: a => svc.addIdea(a.title, a.description),
+  },
+  {
+    name: 'edit_idea',
+    description: 'Change an idea\'s title and/or description. The date added stays.',
+    inputSchema: { type: 'object', properties: { number: { type: 'integer', description: 'Idea number from list_ideas' }, title: { type: 'string' }, description: { type: 'string' } }, required: ['number'] },
+    run: a => svc.editIdea(a.number, { title: a.title, description: a.description }),
   },
   {
     name: 'validate_plan',

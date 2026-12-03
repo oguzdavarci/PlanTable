@@ -158,3 +158,13 @@ body.dropping .drop-hint { display: flex; }
 .step input.input { height: 26px; color: var(--Text); }
 textarea.input:focus { border-color: var(--Accent); outline: none; }
 .step.sel .txt { color: var(--Bg) !important; }
+
+/* Ideas */
+.ideas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.idea { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 132px; cursor: pointer; }
+.idea:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--Ink); }
+.idea .t { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.idea .d { color: var(--Muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.idea .d.faint { color: var(--Faint); }
+.idea .f { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--Faint); font-size: 12px; }
+.idea-row.sel pt-ikon { color: var(--Bg); }

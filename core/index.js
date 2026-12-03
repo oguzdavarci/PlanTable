@@ -7,4 +7,5 @@ module.exports = {
   ...require('./io'),
   ...require('./registry'),
   ...require('./template'),
+  ...require('./ideas'),
 };

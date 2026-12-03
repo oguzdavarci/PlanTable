@@ -14,6 +14,9 @@ contextBridge.exposeInMainWorld('pt', {
   edit: (id, op, args, hash) => call('edit', id, op, args, hash),
   restore: (id, text, hash) => call('restore', id, text, hash),
   openExample: () => call('open-example'),
+  ideas: () => call('ideas'),
+  ideaEdit: (op, args, hash) => call('idea-edit', op, args, hash),
+  startIdea: (index, hash) => call('idea-start', index, hash),
   setSetting: (key, value) => call('set-setting', key, value),
   openFile: (id, line) => call('open-file', id, line),
   showInFolder: id => call('show-in-folder', id),
@@ -24,4 +27,5 @@ contextBridge.exposeInMainWorld('pt', {
   onRefresh: cb => ipcRenderer.on('refresh', () => cb()),
   onUndo: cb => ipcRenderer.on('undo', () => cb()),
   onRegistryChanged: cb => ipcRenderer.on('registry-changed', () => cb()),
+  onIdeasChanged: cb => ipcRenderer.on('ideas-changed', () => cb()),
 });

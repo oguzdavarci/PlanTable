@@ -6,7 +6,8 @@ const path = require('path');
 
 const FORMAT_URL = 'https://github.com/oguzdavarci/PlanTable/blob/main/docs/PLAN-FORMAT.md';
 
-function planTemplate(name) {
+function planTemplate(name, mainIdea) {
+  const idea = String(mainIdea || '').trim().replace(/\r\n?/g, '\n') || '(projenin ana fikri)';
   return `---
 project: ${name}
 status: active
@@ -14,7 +15,7 @@ status: active
 
 # ${name} · Yol Haritası
 
-**Ana ilke:** (projenin ana fikri)
+**Ana ilke:** ${idea}
 
 ## Faz 0 · Hazırlık
 
@@ -51,13 +52,13 @@ const RULES_MARK = 'PlanTable biçimi';
  * Creates <folder>/<relPath> from the template and, if asked, appends the AI rules to CLAUDE.md
  * (or AGENTS.md if that is the one the repo has). Never overwrites an existing plan. Returns the plan's path.
  */
-function createPlan({ folder, name, relPath = 'docs/ROADMAP.md', addRules = false }) {
+function createPlan({ folder, name, relPath = 'docs/ROADMAP.md', addRules = false, mainIdea }) {
   folder = path.resolve(folder);
   const file = path.resolve(folder, relPath);
   if (!file.startsWith(folder + path.sep)) throw Object.assign(new Error('Plan must be inside the project folder'), { code: 'outside' });
   if (fs.existsSync(file)) throw Object.assign(new Error(`${file} already exists`), { code: 'exists' });
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, planTemplate(name || path.basename(folder)), { flag: 'wx' });
+  fs.writeFileSync(file, planTemplate(name || path.basename(folder), mainIdea), { flag: 'wx' });
   if (addRules) {
     const target = ['CLAUDE.md', 'AGENTS.md'].map(n => path.join(folder, n)).find(f => fs.existsSync(f)) || path.join(folder, 'CLAUDE.md');
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';

@@ -30,6 +30,8 @@ the work. Free, offline, MIT licensed.
   add phases, move a step to another phase, delete with confirmation. ⌘Z undoes.
 - **Live:** when your agent writes the file, the window updates. If the file changed while you were editing,
   your change is not written over it.
+- **Ideas:** projects you may start one day, with a title and a description, under the project list.
+  "Start project" turns one into a roadmap in the folder you pick. Kept in `ideas.md` next to the project list.
 - **For AI agents:** an MCP server and a CLI that read and edit plans without breaking the format.
 - **Paper and phosphor themes**, English and Turkish.
 
@@ -100,7 +102,7 @@ claude mcp add plantable --scope user -- node "$PWD/bin/plantable.js" mcp
 ```
 
 Tools: `next_step`, `set_step_status`, `add_step`, `add_note`, `edit_step`, `move_step`, `add_phase`, `list_waiting`,
-`get_plan`, `list_projects`, `validate_plan`. Inside a repo there is no need to name the project.
+`get_plan`, `list_projects`, `validate_plan`, `list_ideas`, `add_idea`, `edit_idea`. Inside a repo there is no need to name the project.
 The server tells the agent how to work: mark a step `doing` when starting, `done` when finished, `waiting` with a
 question when it needs you. A step cannot go to `waiting` without the question.
 
@@ -114,6 +116,8 @@ plantable wait 2.4 "Which payment provider?"
 plantable add 2 "Offline mode"    # new step at the end of phase 2
 plantable list                    # all projects
 plantable init --rules            # new docs/ROADMAP.md and the AI rules in CLAUDE.md
+plantable idea add "Recipe scaler" --description "..."   # an idea for later
+plantable idea start 1 ~/code/recipe-scaler             # turn idea 1 into a project
 ```
 
 Every command takes `--json`. `plantable help` lists them all. The CLI, the MCP server and the app share one project list.
