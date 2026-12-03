@@ -55,6 +55,18 @@
       "y": 470,
       "gen": 230,
       "yuk": 64
+    },
+    {
+      "id": "ideas",
+      "ekran": "ideas",
+      "x": 40,
+      "y": 620
+    },
+    {
+      "id": "idea-detail",
+      "ekran": "idea-detail",
+      "x": 380,
+      "y": 620
     }
   ],
   "oklar": [
@@ -103,6 +115,18 @@
       "cikis": "sol",
       "giris": "sag",
       "etiket": "canlı yenileme"
+    },
+    {
+      "kaynak": "ideas",
+      "hedef": "idea-detail",
+      "etiket": "Fikir"
+    },
+    {
+      "kaynak": "idea-detail",
+      "hedef": "new-plan",
+      "etiket": "Projeye başla",
+      "cikis": "ust",
+      "giris": "alt"
     }
   ],
   "notlar": [

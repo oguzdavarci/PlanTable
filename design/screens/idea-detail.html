@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Fikir detayı</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<script src="../shared/components.js"></script>
+<style>
+.li { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 2px; }
+.li pt-ikon { width: 16px; height: 16px; color: var(--Waiting); }
+.li.sel { background: var(--Ink); color: var(--Bg); }
+.li.sel pt-ikon { color: var(--Bg); }
+.li .when { color: var(--Faint); font-size: 12px; }
+.li.sel .when { color: color-mix(in srgb, var(--Bg) 65%, transparent); }
+</style>
+</head>
+<body>
+<div class="ekran">
+  <pt-sidebar aktif="recipe-scaler"></pt-sidebar>
+  <div class="main">
+    <div class="toolbar">
+      <div class="row grow" style="gap:6px"><span class="muted" data-hedef="ideas">Fikirler</span><pt-ikon ad="chevronRight" style="width:13px;height:13px;color:var(--Faint)"></pt-ikon><span class="h2">Tarif ölçekleyici</span></div>
+      <div class="btn primary"><pt-ikon ad="plus"></pt-ikon>Yeni fikir</div>
+      <span style="width:1px;height:22px;background:var(--Line);margin:0 4px"></span><pt-tools></pt-tools>
+    </div>
+    <div class="row" style="flex:1;min-height:0;align-items:stretch">
+      <div class="content grow" style="padding-top:22px">
+        <div class="h1" style="margin-bottom:14px">4 fikir</div>
+        <div style="height:1px;background:var(--Line);margin-bottom:6px"></div>
+        <div class="col" style="gap:2px">
+          <div class="li sel"><pt-ikon ad="bulb"></pt-ikon><b class="grow ellipsis">Tarif ölçekleyici</b><span class="when">3 gün önce</span></div>
+          <div class="li"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Alışkanlık ızgarası</span><span class="when">2 hafta önce</span></div>
+          <div class="li"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Bitki sulama hatırlatıcı</span><span class="when">1 ay önce</span></div>
+          <div class="li"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Kutu oyunu skor tutucu</span><span class="when">2 ay önce</span></div>
+        </div>
+      </div>
+      <div class="col" style="width:400px;flex:none;border-left:1px solid var(--Line);background:var(--Surface);padding:20px 22px;gap:14px">
+        <div class="row" style="gap:8px">
+          <span class="label grow">Fikir</span>
+          <span class="btn icon ghost" title="Kapat"><pt-ikon ad="close"></pt-ikon></span>
+        </div>
+        <div class="input focus" style="height:38px;font-weight:700;font-size:15px"><span class="grow">Tarif ölçekleyici</span></div>
+        <div class="input" style="height:auto;min-height:150px;align-items:flex-start;padding:10px;color:var(--Text);line-height:1.55">
+          Tarifi kaç kişilik yapacağını seçince malzemeleri otomatik çarpan küçük bir uygulama. Gram ↔ su bardağı çevirisi de olsun.<br><br>
+          Belki fotoğraftan tarif okuma; sonra bakarız.
+        </div>
+        <div class="faint row" style="gap:6px;font-size:12px"><pt-ikon ad="clock" style="width:13px;height:13px"></pt-ikon>29.11.2026'da eklendi · değişiklikler kendiliğinden kaydedilir</div>
+
+        <div style="height:1px;background:var(--Line);margin:4px 0"></div>
+
+        <div class="card col" style="padding:14px;gap:8px;box-shadow:var(--HardSm)">
+          <div class="row" style="gap:8px"><pt-ikon ad="rocket" style="width:16px;height:16px;color:var(--Doing)"></pt-ikon><b>Projeye başla</b></div>
+          <div class="muted" style="font-size:12.5px">Klasör seçersin; içinde bu fikrin adı ve açıklamasıyla bir yol haritası oluşur, proje listeye eklenir. Fikir listeden çıkar.</div>
+          <div class="row" style="gap:8px;margin-top:2px">
+            <div class="btn primary"><pt-ikon ad="folder"></pt-ikon>Klasör seç…</div>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="row" style="gap:8px">
+          <div class="btn ghost" style="color:var(--Danger)"><pt-ikon ad="trash"></pt-ikon>Fikri sil</div>
+          <span class="grow"></span>
+          <span class="faint" style="font-size:12px">silmeden önce sorar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

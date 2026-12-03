@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Fikirler</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<script src="../shared/components.js"></script>
+<style>
+.idea { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 132px; }
+.idea .t { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.idea .t pt-ikon { width: 16px; height: 16px; color: var(--Waiting); }
+.idea .d { color: var(--Muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.idea .f { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--Faint); font-size: 12px; }
+.area { min-height: 64px; height: auto; align-items: flex-start; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div class="ekran">
+  <pt-sidebar aktif="ideas"></pt-sidebar>
+  <div class="main">
+    <div class="toolbar">
+      <div class="h2 grow">Fikirler</div>
+      <div class="btn primary"><pt-ikon ad="plus"></pt-ikon>Yeni fikir</div>
+      <span style="width:1px;height:22px;background:var(--Line);margin:0 4px"></span><pt-tools></pt-tools>
+    </div>
+    <div class="content" style="max-width:1000px">
+      <div class="h1" style="margin-bottom:4px">4 fikir</div>
+      <div class="muted" style="margin-bottom:18px">Bir gün yapmak istediğin projeler. Başlamaya karar verince "Projeye başla" ile yol haritası oluşur.</div>
+
+      <div class="card col" style="padding:14px 16px;gap:10px;margin-bottom:22px;border-color:var(--Accent)">
+        <div class="label">Yeni fikir</div>
+        <div class="input focus" style="height:34px;font-weight:700"><span class="grow">Kitap takip uygulaması|</span></div>
+        <div class="input area"><span class="grow">Açıklama (isteğe bağlı): ne olacak, neden, kimin için…</span></div>
+        <div class="row" style="gap:8px">
+          <div class="btn primary"><pt-ikon ad="check"></pt-ikon>Kaydet</div>
+          <div class="btn ghost">Vazgeç</div>
+          <span class="grow"></span>
+          <span class="faint row" style="gap:4px;font-size:12px"><span class="kbd">⌘</span><span class="kbd">↵</span> kaydet · <span class="kbd">esc</span> vazgeç</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card idea" data-hedef="idea-detail">
+          <div class="t"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Tarif ölçekleyici</span></div>
+          <div class="d">Tarifi kaç kişilik yapacağını seçince malzemeleri otomatik çarpan küçük bir uygulama. Gram ↔ su bardağı çevirisi de olsun.</div>
+          <div class="f"><pt-ikon ad="clock" style="width:13px;height:13px"></pt-ikon>3 gün önce</div>
+        </div>
+        <div class="card idea">
+          <div class="t"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Alışkanlık ızgarası</span></div>
+          <div class="d">Her gün için bir kare; yaptıkça dolan, GitHub katkı tablosu gibi bir alışkanlık takibi. Widget olarak ana ekranda.</div>
+          <div class="f"><pt-ikon ad="clock" style="width:13px;height:13px"></pt-ikon>2 hafta önce</div>
+        </div>
+        <div class="card idea">
+          <div class="t"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Bitki sulama hatırlatıcı</span></div>
+          <div class="d faint">Açıklama yok</div>
+          <div class="f"><pt-ikon ad="clock" style="width:13px;height:13px"></pt-ikon>1 ay önce</div>
+        </div>
+        <div class="card idea">
+          <div class="t"><pt-ikon ad="bulb"></pt-ikon><span class="grow ellipsis">Kutu oyunu skor tutucu</span></div>
+          <div class="d">Masa başında oyuncuları ve tur skorlarını tutan, oyun bitince kimin kaç kez kazandığını gösteren basit bir sayaç.</div>
+          <div class="f"><pt-ikon ad="clock" style="width:13px;height:13px"></pt-ikon>2 ay önce</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

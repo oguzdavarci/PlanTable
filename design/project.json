@@ -112,6 +112,20 @@
       "dosya": "screens/status-menu.html",
       "durum": "maket",
       "not": "Durum ikonuna tıklayınca ya da sağ tıkta. Kısayollar 1–5. Çakışma bildirimi örneği."
+    },
+    {
+      "id": "ideas",
+      "ad": "Fikirler",
+      "dosya": "screens/ideas.html",
+      "durum": "maket",
+      "not": "Bir gün yapılacak projeler: başlık + açıklama. Kenar çubuğunda Projeler'in altında son 3 fikir ve 'Bütün fikirler'. Yeni fikir formu üstte açılır."
+    },
+    {
+      "id": "idea-detail",
+      "ad": "Fikir detayı",
+      "dosya": "screens/idea-detail.html",
+      "durum": "maket",
+      "not": "Sağ panel: başlık ve açıklama yerinde düzenlenir. 'Projeye başla' klasör seçip yol haritası oluşturur, fikir listeden çıkar. Silmeden önce sorar."
     }
   ],
   "akislar": [

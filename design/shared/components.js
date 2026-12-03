@@ -1,7 +1,7 @@
 // PlanTable design: parts repeated across screens, as custom tags.
 //   <pt-ikon ad="search"></pt-ikon>           line icon; size and color come from the outer element
 //   <pt-durum d="done"></pt-durum>             step status icon: todo | doing | done | waiting | dropped
-//   <pt-sidebar aktif="dashboard"></pt-sidebar> left sidebar; aktif: dashboard | waiting | <project id>
+//   <pt-sidebar aktif="dashboard"></pt-sidebar> left sidebar; aktif: dashboard | waiting | ideas | <project id> | <idea id>
 // Colors only via var(--...), so parts follow the theme.
 
 const ICONS = {
@@ -29,6 +29,8 @@ const ICONS = {
   dots: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  rocket: '<path d="M12 15l-3-3c1.5-4.5 4.5-7.5 10-8-.5 5.5-3.5 8.5-8 10z"/><path d="M9 12H5l2-3h4M12 15v4l3-2v-4"/><path d="M6.5 17.5L4 20"/>',
   sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>',
 };
 
@@ -84,6 +86,14 @@ customElements.define('pt-tools', class extends HTMLElement {
   }
 });
 
+// Ideas: projects I may start one day. Kept in one markdown file next to the project list.
+const IDEAS = [
+  { id: 'recipe-scaler', ad: 'Tarif ölçekleyici' },
+  { id: 'habit-grid', ad: 'Alışkanlık ızgarası' },
+  { id: 'plant-water', ad: 'Bitki sulama hatırlatıcı' },
+  { id: 'board-game', ad: 'Kutu oyunu skor tutucu' },
+];
+
 const PROJECTS = [
   { id: 'plantable', ad: 'PlanTable', p: 0.27, w: 1 },
   { id: 'coffee-shop', ad: 'Coffee Shop', p: 0.42, w: 2 },
@@ -114,6 +124,19 @@ customElements.define('pt-sidebar', class extends HTMLElement {
             ${meter(p.p)}<span class="grow ellipsis" style="font-weight:${on === p.id ? 700 : 400}">${p.ad}</span>
             ${p.w ? `<span style="width:7px;height:7px;background:var(--Waiting);outline:1px solid var(--Ink)"></span>` : ''}
           </div>`).join('')}
+      </div>
+      <div class="row" style="margin:22px 20px 6px 20px;gap:6px">
+        <span class="label grow">Fikirler</span>
+        <span class="faint" title="Fikir ekle" data-hedef="ideas" style="display:inline-flex"><pt-ikon ad="plus" style="width:14px;height:14px"></pt-ikon></span>
+      </div>
+      <div class="col" style="gap:2px;padding:0 10px">
+        ${IDEAS.slice(0, 3).map(i => `
+          <div class="row" data-hedef="idea-detail" style="height:30px;gap:9px;padding:0 10px;border-radius:2px;${sel(i.id)}">
+            <pt-ikon ad="bulb" style="width:15px;height:15px;${on === i.id ? '' : 'color:var(--Waiting)'}"></pt-ikon><span class="grow ellipsis" style="font-weight:${on === i.id ? 700 : 400}">${i.ad}</span>
+          </div>`).join('')}
+        <div class="row" data-hedef="ideas" style="height:28px;gap:9px;padding:0 10px;border-radius:2px;${on === 'ideas' ? sel('ideas') + ';font-weight:700' : 'color:var(--Muted)'}">
+          <span style="width:15px"></span><span class="grow">Bütün fikirler</span><span class="mono" style="opacity:.6">${IDEAS.length}</span>
+        </div>
       </div>
       <div class="grow"></div>
       <div class="col" style="gap:2px;padding:0 10px">
